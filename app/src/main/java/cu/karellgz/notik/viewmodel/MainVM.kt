@@ -6,16 +6,23 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import cu.karellgz.notik.db.NotesDb
 import java.util.Date
+import kotlin.math.min
 
 class MainVM(app: Application) : AndroidViewModel(app) {
     private val db = NotesDb(app)
+
+
+    fun wrap_to_40_chars(s: String): String {
+        val trimmed = s.trim()
+        return trimmed.substring(0..< min(trimmed.length, 40))
+    }
 
     /**
      * List all the items inside the given directory
      */
     fun listDir(dir: Long): List<DirItem> {
         val dirs = db.listDirs(dir).map { DirItem.Dir(it.name, it.id) }
-        val notes = db.listNotes(dir).map { DirItem.Note(it.name, it.id, it.color, it.modifyDate) }
+        val notes = db.listNotes(dir).map { DirItem.Note(it.name, it.id, it.color, it.modifyDate, wrap_to_40_chars(it.content)) }
 
         return dirs + notes
     }
@@ -31,6 +38,6 @@ class MainVM(app: Application) : AndroidViewModel(app) {
 }
 
 sealed class DirItem {
-    data class Note(val name: String, val id: Long, val color: Long, val updDate: Date) : DirItem()
+    data class Note(val name: String, val id: Long, val color: Long, val updDate: Date, val content: String) : DirItem()
     data class Dir(val name: String, val id: Long) : DirItem()
 }

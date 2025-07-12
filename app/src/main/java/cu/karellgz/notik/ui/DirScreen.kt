@@ -53,6 +53,7 @@ import cu.karellgz.notik.NoteActivity
 import cu.karellgz.notik.R
 import cu.karellgz.notik.viewmodel.DirItem
 import cu.karellgz.notik.viewmodel.MainVM
+import java.util.Date
 
 @Composable
 fun DirScreen(
@@ -226,7 +227,8 @@ fun ManyPreview() {
             DirItem.Dir(name = "candela", id = 1),
             DirItem.Dir(name = "waos", id = 1),
             DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
+            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content="example candela"),
+            DirItem.Note(name = "yijau segudna patre", id = 1, color = 3, updDate = Date(), content=""),
         )
     )
 }
@@ -239,51 +241,35 @@ fun TooManyPreview() {
             DirItem.Dir(name = "candela", id = 1),
             DirItem.Dir(name = "waos", id = 1),
             DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
+            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
             DirItem.Dir(name = "candela", id = 1),
             DirItem.Dir(name = "waos", id = 1),
             DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
+            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
             DirItem.Dir(name = "candela", id = 1),
             DirItem.Dir(name = "waos", id = 1),
             DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
+            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
             DirItem.Dir(name = "candela", id = 1),
             DirItem.Dir(name = "waos", id = 1),
             DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
+            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
             DirItem.Dir(name = "candela", id = 1),
             DirItem.Dir(name = "waos", id = 1),
             DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
+            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
             DirItem.Dir(name = "candela", id = 1),
             DirItem.Dir(name = "waos", id = 1),
             DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
+            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
             DirItem.Dir(name = "candela", id = 1),
             DirItem.Dir(name = "waos", id = 1),
             DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
+            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
             DirItem.Dir(name = "candela", id = 1),
             DirItem.Dir(name = "waos", id = 1),
             DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1),
+            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
         )
     )
 }
