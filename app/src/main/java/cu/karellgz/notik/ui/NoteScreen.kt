@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -18,9 +19,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -30,6 +33,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.Wallpapers
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.LifecycleObserver
 import cu.karellgz.notik.viewmodel.NoteVM
 
 @Preview(
@@ -38,22 +42,29 @@ import cu.karellgz.notik.viewmodel.NoteVM
 )
 @Composable
 fun PreviewDarkNoteScreen() {
-    NoteScreen()
+    NoteScreen(0)
 }
 
-@Preview
 @Composable
-fun NoteScreen(vm: NoteVM? = null) {
+fun NoteScreen(noteId: Long, vm: NoteVM? = null) {
     AppTheme {
         Surface {
 
-            val editing = rememberSaveable { mutableStateOf(true) }
-            val content = rememberSaveable { mutableStateOf("waos\nnewline") }
+            val editing = rememberSaveable { mutableStateOf(false) }
+            val content = rememberSaveable { mutableStateOf(vm?.noteContent(noteId) ?: "") }
+
+            DisposableEffect(Unit) {
+                onDispose {
+                    // Save
+                    vm?.updateContent(noteId, content.value)
+                }
+            }
 
             Scaffold(
                 floatingActionButton = {
                     FloatingActionButton(onClick = {
                         if (editing.value) {
+                            vm?.updateContent(noteId, content.value)
                             editing.value = false
                         } else {
                             editing.value = true
@@ -69,20 +80,17 @@ fun NoteScreen(vm: NoteVM? = null) {
                     AnimatedVisibility(visible = editing.value) {
                         ElevatedCard(shape = RoundedCornerShape(16.dp, 16.dp, 0.dp, 0.dp)) {
                             Row(modifier = Modifier.fillMaxWidth()) {
-                                TextButton(onClick = {
-
-                                }) {
-                                    
-                                }
                             }
                         }
                     }
-                }
+                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .imePadding()
             ) {
                 if (editing.value) {
                     NoteEdit(content = content.value,
                         modifier = Modifier
-                            .fillMaxSize()
                             .padding(it),
                         onTextChanged = {
                             content.value = it
@@ -90,8 +98,8 @@ fun NoteScreen(vm: NoteVM? = null) {
                     )
                 } else {
                     NotePreview(
+                        content = content.value,
                         modifier = Modifier
-                            .fillMaxSize()
                             .padding(it)
                     )
                 }
@@ -102,7 +110,7 @@ fun NoteScreen(vm: NoteVM? = null) {
 
 @Composable
 fun NoteEdit(content: String, modifier: Modifier = Modifier, onTextChanged: (String) -> Unit) {
-    Column {
+    Column(modifier = modifier) {
         TextField(
             value = content,
             textStyle = TextStyle(fontFamily = FontFamily.Monospace),
@@ -119,6 +127,6 @@ fun NoteEdit(content: String, modifier: Modifier = Modifier, onTextChanged: (Str
 }
 
 @Composable
-fun NotePreview(modifier: Modifier = Modifier) {
-
+fun NotePreview(content: String, modifier: Modifier = Modifier) {
+    Text(text = content, modifier = modifier)
 }

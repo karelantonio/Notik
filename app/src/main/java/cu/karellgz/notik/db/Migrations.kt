@@ -4,6 +4,9 @@ import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 
 
+/**
+ * Status: Not stable yet
+ */
 fun migration_v1(db: SQLiteDatabase) {
     Log.i("DB", "Applying migration v1...")
     // At this point we have no database, we must create all the tables from 0
@@ -24,7 +27,8 @@ fun migration_v1(db: SQLiteDatabase) {
         ${Contract.Note.NAME} TEXT,
         ${Contract.Note.CONTENT} TEXT,
         ${Contract.Note.DATE} INTEGER,
-        ${Contract.Note.LAST_UPDATE} INTEGER
+        ${Contract.Note.LAST_UPDATE} INTEGER,
+        ${Contract.Note.COLOR} INTEGER
     )""".trimMargin()
     )
 

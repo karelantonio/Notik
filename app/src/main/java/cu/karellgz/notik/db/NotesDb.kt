@@ -6,7 +6,6 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
-import androidx.core.database.getIntOrNull
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
 import java.util.Date
@@ -51,6 +50,18 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         )
     }
 
+    private fun noteEntryFrom(cursor: Cursor): NoteEntry? {
+        return NoteEntry(
+            id = cursor.getLongOrNull(0) ?: return null,
+            parentDir = cursor.getLongOrNull(1) ?: return null,
+            name = cursor.getStringOrNull(2) ?: return null,
+            content = cursor.getStringOrNull(3) ?: return null,
+            creationDate = Date(cursor.getLongOrNull(4) ?: return null),
+            modifyDate = Date(cursor.getLongOrNull(5) ?: return null),
+            color = cursor.getLongOrNull(6) ?: return null
+        )
+    }
+
     fun queryDir(id: Long): DirEntry? {
         val db = readableDatabase
         val curs = db.rawQuery(
@@ -69,10 +80,66 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         return de
     }
 
+    fun queryNote(id: Long): NoteEntry? {
+        val db = readableDatabase
+        val curs = db.rawQuery(
+            "SELECT * FROM ${Contract.Note.TABLENAME} WHERE id=?",
+            arrayOf(id.toString())
+        )
+
+        var de: NoteEntry? = null
+        if (curs.moveToFirst()) {
+            de = noteEntryFrom(curs)
+        }
+
+        curs.close()
+        db.close()
+
+        return de
+    }
+
+
+    fun updateNoteContent(note: Long, content: String) {
+        val db = writableDatabase
+        val cv = ContentValues()
+        cv.put(Contract.Note.CONTENT, content)
+        cv.put(Contract.Note.LAST_UPDATE, Date().time)
+        db.update(Contract.Note.TABLENAME, cv, "id=$note", emptyArray())
+        db.close()
+    }
+
+    fun updateNote(note: NoteEntry) {
+        val db = writableDatabase
+
+        val ct = ContentValues()
+        ct.put(Contract.Note.PARENT_DIR, note.parentDir)
+        ct.put(Contract.Note.NAME, note.name)
+        ct.put(Contract.Note.LAST_UPDATE, note.modifyDate.time)
+        ct.put(Contract.Note.DATE, note.creationDate.time)
+        ct.put(Contract.Note.COLOR, note.color)
+
+        val curs = db.rawQuery(
+            "UPDATE ${Contract.Note.TABLENAME} SET ${Contract.Note.PARENT_DIR}=?, ${Contract.Note.NAME}=?, ${Contract.Note.CONTENT}=?, ${Contract.Note.LAST_UPDATE}=?, ${Contract.Note.DATE}=?, ${Contract.Note.COLOR}=? WHERE id=${note.id}",
+            arrayOf(
+                note.parentDir.toString(),
+                note.name,
+                note.content,
+                note.modifyDate.time.toString(),
+                note.creationDate.time.toString(),
+                note.color.toString()
+            )
+        )
+        curs.close()
+        db.close()
+    }
+
     fun listDirs(parent: Long): List<DirEntry> {
         val db = readableDatabase
 
-        val curs = db.rawQuery("SELECT * FROM ${Contract.Tree.TABLENAME} WHERE ${Contract.Tree.PARENT}=$parent AND ${Contract.Tree.ID}!=0", emptyArray())
+        val curs = db.rawQuery(
+            "SELECT * FROM ${Contract.Tree.TABLENAME} WHERE ${Contract.Tree.PARENT}=$parent AND ${Contract.Tree.ID}!=0",
+            emptyArray()
+        )
         val res = mutableListOf<DirEntry>()
 
         if (curs.moveToFirst()) {
@@ -91,7 +158,24 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
      * List all notes
      */
     fun listNotes(parent: Long): List<NoteEntry> {
-        return emptyList()
+        val db = readableDatabase
+
+        val curs = db.rawQuery(
+            "SELECT * FROM ${Contract.Note.TABLENAME} WHERE ${Contract.Note.PARENT_DIR}=$parent",
+            emptyArray()
+        )
+        val res = mutableListOf<NoteEntry>()
+
+        if (curs.moveToFirst()) {
+            do {
+                res.add(noteEntryFrom(curs) ?: continue)
+            } while (curs.moveToNext())
+        }
+
+        curs.close()
+        db.close()
+
+        return res
     }
 
     /**
@@ -131,6 +215,7 @@ internal sealed class Contract {
         const val CONTENT = "content"
         const val DATE = "creation_date"
         const val LAST_UPDATE = "update_date"
+        const val COLOR = "color"
     }
 }
 
@@ -148,5 +233,6 @@ data class NoteEntry(
     val name: String,
     val content: String,
     val creationDate: Date,
-    val modifyDate: Date
+    val modifyDate: Date,
+    val color: Long,
 )

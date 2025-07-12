@@ -19,6 +19,6 @@ class NoteActivity: ComponentActivity() {
         }
 
         enableEdgeToEdge()
-        setContent { NoteScreen(vm = viewModel()) }
+        setContent { NoteScreen(noteId = note, vm = viewModel()) }
     }
 }
