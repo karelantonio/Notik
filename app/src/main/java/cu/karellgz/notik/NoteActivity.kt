@@ -1,10 +1,11 @@
 package cu.karellgz.notik
 
-import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.viewmodel.compose.viewModel
+import cu.karellgz.notik.ui.NoteScreen
 
 class NoteActivity: ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -18,8 +19,6 @@ class NoteActivity: ComponentActivity() {
         }
 
         enableEdgeToEdge()
-        setContent {
-
-        }
+        setContent { NoteScreen(vm = viewModel()) }
     }
 }

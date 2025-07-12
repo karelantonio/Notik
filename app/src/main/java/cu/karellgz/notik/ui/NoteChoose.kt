@@ -38,7 +38,7 @@ fun PreviewNoteChoose() {
                     DirItem.Dir("Important", 1),
                     DirItem.Dir("My stuff", 2),
                     DirItem.Note("My First", 0),
-                    DirItem.Note("Note", 0)
+                    DirItem.Note("NoteScreen", 0)
                 ),
             )
         }
@@ -59,7 +59,7 @@ fun PreviewDarkNoteChoose() {
                     DirItem.Dir("Important", 1),
                     DirItem.Dir("My stuff", 2),
                     DirItem.Note("My First", 0),
-                    DirItem.Note("Note", 1)
+                    DirItem.Note("NoteScreen", 1)
                 ),
             )
         }
@@ -121,7 +121,7 @@ fun FileItem(title: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.note_outline),
-                contentDescription = "Note icon",
+                contentDescription = "NoteScreen icon",
                 modifier = Modifier
                     .size(16.dp)
             )

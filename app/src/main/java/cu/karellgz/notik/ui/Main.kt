@@ -40,10 +40,6 @@ fun Main(vm: MainVM = viewModel()) {
                     )
                 }
 
-                activity("") {
-                    
-                }
-
                 dialog("firstTime") {
 
                 }

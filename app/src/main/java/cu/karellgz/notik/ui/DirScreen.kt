@@ -1,5 +1,6 @@
 package cu.karellgz.notik.ui
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.widget.Toast
 import androidx.compose.foundation.Image
@@ -48,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import cu.karellgz.notik.NoteActivity
 import cu.karellgz.notik.R
 import cu.karellgz.notik.viewmodel.DirItem
 import cu.karellgz.notik.viewmodel.MainVM
@@ -59,8 +61,10 @@ fun DirScreen(
     items: List<DirItem>,
     modifier: Modifier = Modifier,
     ctl: NavHostController = rememberNavController(),
-    vm: MainVM? = null,
+    vm: MainVM? = null
 ) {
+    val ctx = LocalContext.current
+
     AppTheme {
         Scaffold(floatingActionButton = {
             FloatingActionButton(onClick = {
@@ -86,8 +90,11 @@ fun DirScreen(
                 onDirClicked = { dirClicked ->
                     ctl.navigate("directory/$dirClicked")
                 },
-                onFileClicked = { noteClicked ->
-                    ctl.navigate("view/$noteClicked")
+                onFileClicked = { noteId ->
+
+                    val intent = Intent(ctx, NoteActivity::class.java)
+                    intent.putExtra("noteId", noteId)
+                    ctx.startActivity(intent)
                 }
             )
         }
