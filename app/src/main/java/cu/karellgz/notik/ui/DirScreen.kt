@@ -68,7 +68,7 @@ fun DirScreen(
     AppTheme {
         Scaffold(floatingActionButton = {
             FloatingActionButton(onClick = {
-
+                ctl.navigate("newfile/$dirId")
             }) {
                 Icon(
                     painter = painterResource(id = R.drawable.note_plus_outline),

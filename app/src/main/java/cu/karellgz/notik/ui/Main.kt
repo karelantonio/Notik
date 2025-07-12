@@ -1,5 +1,11 @@
 package cu.karellgz.notik.ui
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -21,7 +27,33 @@ fun Main(vm: MainVM = viewModel()) {
     AppTheme {
         Surface {
             val ctl = rememberNavController()
-            NavHost(navController = ctl, startDestination = "directory/0") {
+            NavHost(
+                navController = ctl,
+                startDestination = "directory/0",
+                enterTransition = {
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Left,
+                        animationSpec = tween(400)
+                    )
+                },
+                exitTransition = {
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Left,
+                        animationSpec = tween(400)
+                    )
+                },
+                popEnterTransition = {
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Right,
+                        animationSpec = tween(400)
+                    )
+                },
+                popExitTransition = {
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Right,
+                        animationSpec = tween(400)
+                    )
+                }) {
 
                 composable(
                     "directory/{dirId}",
@@ -42,6 +74,14 @@ fun Main(vm: MainVM = viewModel()) {
 
                 dialog("firstTime") {
 
+                }
+
+                dialog(
+                    "newfile/{parent}",
+                    arguments = listOf(navArgument("parent") { type = NavType.LongType })
+                ) {
+                    val parent = it.arguments?.getLong("parent") ?: 0
+                    NewFileScreen(parent, ctl = ctl, modifier = Modifier.fillMaxSize(), vm = vm)
                 }
 
                 dialog(
