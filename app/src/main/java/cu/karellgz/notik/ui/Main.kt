@@ -1,5 +1,6 @@
 package cu.karellgz.notik.ui
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
@@ -9,8 +10,10 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.activity
@@ -20,7 +23,9 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import cu.karellgz.notik.NoteActivity
+import cu.karellgz.notik.utils.LightCardColors
 import cu.karellgz.notik.viewmodel.MainVM
+import java.util.Date
 
 @Composable
 fun Main(vm: MainVM = viewModel()) {
@@ -62,26 +67,35 @@ fun Main(vm: MainVM = viewModel()) {
                     val dirId = it.arguments?.getLong("dirId") ?: 0
 
                     val dirname = remember { vm.dirname(dirId) ?: "" }
-                    val items = remember { vm.listDir(dirId) }
+                    val items = remember { mutableStateOf(vm.listDir(dirId)) }
+
+                    val ctx = LocalContext.current
+
                     DirScreen(
                         dirId = dirId,
                         dir = dirname,
-                        items = items,
+                        items = items.value,
                         modifier = Modifier.fillMaxSize(),
                         ctl = ctl,
+                        vm = vm,
+                        onNewFile = {
+                            val nId =
+                                vm.newNote(
+                                    name = "Nueva Nota",
+                                    color = Date().time % LightCardColors.size,
+                                    parent = dirId
+                                )
+                            // Update the notes
+                            items.value = vm.listDir(dirId)
+                            val intent = Intent(ctx, NoteActivity::class.java)
+                            intent.putExtra("noteId", nId)
+                            ctx.startActivity(intent)
+                        }
                     )
                 }
 
                 dialog("firstTime") {
 
-                }
-
-                dialog(
-                    "newfile/{parent}",
-                    arguments = listOf(navArgument("parent") { type = NavType.LongType })
-                ) {
-                    val parent = it.arguments?.getLong("parent") ?: 0
-                    NewFileScreen(parent, ctl = ctl, modifier = Modifier.fillMaxSize(), vm = vm)
                 }
 
                 dialog(

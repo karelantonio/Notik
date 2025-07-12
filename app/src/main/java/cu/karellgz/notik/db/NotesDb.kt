@@ -192,6 +192,23 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         db.close()
         return newId;
     }
+
+    /**
+     * Create a new note and get the new ID back to the caller
+     */
+    fun newNote(parent: Long, name: String, content: String, color: Long): Long {
+        val db = writableDatabase
+        val values = ContentValues()
+        values.put(Contract.Note.PARENT_DIR, parent)
+        values.put(Contract.Note.NAME, name)
+        values.put(Contract.Note.CONTENT, content)
+        values.put(Contract.Note.DATE, Date().time)
+        values.put(Contract.Note.LAST_UPDATE, Date().time)
+        values.put(Contract.Note.COLOR, color)
+        val newId = db.insert(Contract.Note.TABLENAME, null, values)
+        db.close()
+        return newId
+    }
 }
 
 const val DATABASE_NAME = "notes.db"

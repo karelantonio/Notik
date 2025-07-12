@@ -3,6 +3,7 @@ package cu.karellgz.notik.ui
 import android.content.Intent
 import android.content.res.Configuration
 import android.widget.Toast
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -51,6 +52,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import cu.karellgz.notik.NoteActivity
 import cu.karellgz.notik.R
+import cu.karellgz.notik.utils.LightCardColors
 import cu.karellgz.notik.viewmodel.DirItem
 import cu.karellgz.notik.viewmodel.MainVM
 import java.util.Date
@@ -62,14 +64,15 @@ fun DirScreen(
     items: List<DirItem>,
     modifier: Modifier = Modifier,
     ctl: NavHostController = rememberNavController(),
-    vm: MainVM? = null
+    vm: MainVM? = null,
+    onNewFile: () -> Unit,
 ) {
     val ctx = LocalContext.current
 
     AppTheme {
         Scaffold(floatingActionButton = {
             FloatingActionButton(onClick = {
-                ctl.navigate("newfile/$dirId")
+                onNewFile()
             }) {
                 Icon(
                     painter = painterResource(id = R.drawable.note_plus_outline),
@@ -204,19 +207,19 @@ fun DirScreenContent(
 @Preview
 @Composable
 fun EmptyMainDir() {
-    DirScreen(dir = "/", dirId = 0, items = emptyList())
+    DirScreen(dir = "/", dirId = 0, items = emptyList()) {}
 }
 
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_UNDEFINED)
 @Composable
 fun EmptyDarkMainDir() {
-    DirScreen(dir = "/", dirId = 0, items = emptyList())
+    DirScreen(dir = "/", dirId = 0, items = emptyList()) {}
 }
 
 @Preview
 @Composable
 fun OnlyOnePreview() {
-    DirScreen(dir = "/", dirId = 0, items = listOf(DirItem.Dir(name = "candela", id = 1)))
+    DirScreen(dir = "/", dirId = 0, items = listOf(DirItem.Dir(name = "candela", id = 1))) {}
 }
 
 @Preview
@@ -227,10 +230,22 @@ fun ManyPreview() {
             DirItem.Dir(name = "candela", id = 1),
             DirItem.Dir(name = "waos", id = 1),
             DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content="example candela"),
-            DirItem.Note(name = "yijau segudna patre", id = 1, color = 3, updDate = Date(), content=""),
+            DirItem.Note(
+                name = "yijau",
+                id = 1,
+                color = 0,
+                updDate = Date(),
+                content = "example candela",
+            ),
+            DirItem.Note(
+                name = "yijau segudna patre",
+                id = 1,
+                color = 3,
+                updDate = Date(),
+                content = ""
+            ),
         )
-    )
+    ) {}
 }
 
 @Preview
@@ -271,5 +286,5 @@ fun TooManyPreview() {
             DirItem.Dir(name = "elDiavlo", id = 1),
             DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
         )
-    )
+    ) {}
 }

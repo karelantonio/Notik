@@ -35,6 +35,14 @@ class MainVM(app: Application) : AndroidViewModel(app) {
         val newId = db.newDir(parent, name)
         return newId
     }
+
+    /**
+     * Create a new note and return the new ID
+     */
+    fun newNote(name: String, color: Long, parent: Long, content:String="", ): Long {
+        val new = db.newNote(name=name, content=content, color=color, parent=parent)
+        return new
+    }
 }
 
 sealed class DirItem {
