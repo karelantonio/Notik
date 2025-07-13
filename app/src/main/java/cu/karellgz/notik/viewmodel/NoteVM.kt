@@ -28,6 +28,15 @@ class NoteVM(app: Application) : AndroidViewModel(app) {
         return db.queryNote(id)?.content
     }
 
+    fun noteName(id: Long): String? {
+        return db.queryNoteName(id)
+    }
+
+    fun updateName(id: Long, new: String) {
+        db.updateNoteName(id, new)
+        triggerRevalidation()
+    }
+
     fun updateContent(id: Long, content: String) {
         // This should not trigger revalidation
         db.updateNoteContent(id, content)

@@ -99,6 +99,36 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
     }
 
 
+    fun queryNoteName(id: Long): String? {
+        val db = readableDatabase
+        val curs = db.rawQuery(
+            "SELECT ${Contract.Note.NAME} FROM ${Contract.Note.TABLENAME} WHERE id=$id",
+            emptyArray()
+        )
+
+        var res: String? = null
+
+        if (curs.moveToFirst()) {
+            res = curs.getString(0)
+        }
+
+        curs.close()
+        db.close()
+
+        return res
+    }
+
+    fun updateNoteName(id: Long, new: String) {
+        val db = writableDatabase
+
+        val cv = ContentValues()
+        cv.put(Contract.Note.NAME, new)
+
+        db.update(Contract.Note.TABLENAME, cv, "id=$id", emptyArray())
+
+        db.close()
+    }
+
     fun updateTitle(note: Long, newTitle: String) {
         val db = writableDatabase
         val cv = ContentValues()

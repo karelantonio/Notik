@@ -30,6 +30,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,6 +57,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
+import cu.karellgz.notik.R
 import cu.karellgz.notik.db.NoteEntry
 import cu.karellgz.notik.viewmodel.NoteVM
 import java.util.Date
@@ -80,7 +83,7 @@ fun NoteScreen(noteId: Long, vm: NoteVM? = null, onExit: () -> Unit) {
                 }
 
                 dialog("rename") {
-
+                    RenameNote(noteId, ctl = ctl, vm = vm)
                 }
 
                 dialog("delete") {
@@ -104,22 +107,12 @@ fun MainNoteScreen(noteId: Long, vm: NoteVM? = null, ctl: NavHostController, onE
         }
     }
 
-    val note = remember(vm?.updateIdx ?: 0) {
-        vm?.note(noteId) ?: NoteEntry(
-            0,
-            0,
-            "TestTitle",
-            "asd",
-            Date(),
-            Date(),
-            0
-        )
-    }
+    val noteTitle = remember(vm?.updateIdx?.value ?: 0) { vm?.noteName(noteId)?:"" }
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(title = {
-                Text(note.name)
+                Text(text = noteTitle)
             }, navigationIcon = {
                 IconButton(onClick = {
                     // Save and exit
@@ -150,24 +143,34 @@ fun MainNoteScreen(noteId: Long, vm: NoteVM? = null, ctl: NavHostController, onE
                         dropDownVis.value = false
                         ctl.navigate("delete")
                     })
+
+                    DropdownMenuItem(leadingIcon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.pencil),
+                            contentDescription = "Rename"
+                        )
+                    }, text = { Text(text = "Renombrar") }, onClick = {
+                        dropDownVis.value = false
+                        ctl.navigate("rename")
+                    })
                 }
             })
         },
         floatingActionButton = {
 
-                FloatingActionButton(onClick = {
-                    if (editing.value) {
-                        vm?.updateContent(noteId, content.value)
-                        editing.value = false
-                    } else {
-                        editing.value = true
-                    }
-                }) {
-                    Icon(
-                        imageVector = if (editing.value) Icons.Default.Done else Icons.Default.Edit,
-                        contentDescription = if (editing.value) "Done" else "Edit"
-                    )
+            FloatingActionButton(onClick = {
+                if (editing.value) {
+                    vm?.updateContent(noteId, content.value)
+                    editing.value = false
+                } else {
+                    editing.value = true
                 }
+            }) {
+                Icon(
+                    imageVector = if (editing.value) Icons.Default.Done else Icons.Default.Edit,
+                    contentDescription = if (editing.value) "Done" else "Edit"
+                )
+            }
         },
         modifier = Modifier
             .fillMaxSize()
@@ -255,6 +258,62 @@ fun DeleteNote(
                                 onExit()
                             }) {
                                 Text("Eliminar")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Preview
+@Composable
+fun PreviewRenameNote() {
+    RenameNote(noteId = 0)
+}
+
+@Composable
+fun RenameNote(noteId: Long, vm: NoteVM? = null, ctl: NavHostController = rememberNavController()) {
+    val oldName = rememberSaveable(vm?.updateIdx?.value ?: 0) {
+        mutableStateOf(
+            vm?.noteName(noteId) ?: "".trim()
+        )
+    }
+
+    AppTheme {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Dialog(onDismissRequest = { ctl.popBackStack() }) {
+                ElevatedCard {
+                    Column(modifier = Modifier.padding(24.dp)) {
+                        Text("Cambiar nombre a", style = MaterialTheme.typography.titleLarge)
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        OutlinedTextField(
+                            value = oldName.value,
+                            onValueChange = { oldName.value = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp),
+                            maxLines = 1,
+                            label = {
+                                Text("Nuevo nombre")
+                            }
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Row(
+                            horizontalArrangement = Arrangement.End,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            TextButton(onClick = {
+                                vm?.updateName(id = noteId, oldName.value.trim())
+                                ctl.popBackStack()
+                            }, enabled = oldName.value.isNotBlank()) {
+                                Text("Cambiar")
                             }
                         }
                     }
