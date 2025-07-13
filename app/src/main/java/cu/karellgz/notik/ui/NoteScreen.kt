@@ -1,6 +1,7 @@
 package cu.karellgz.notik.ui
 
 import android.content.res.Configuration
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +49,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.Wallpapers
 import androidx.compose.ui.unit.dp
@@ -107,12 +109,18 @@ fun MainNoteScreen(noteId: Long, vm: NoteVM? = null, ctl: NavHostController, onE
         }
     }
 
-    val noteTitle = remember(vm?.updateIdx?.value ?: 0) { vm?.noteName(noteId)?:"" }
+    val noteTitle = remember(vm?.updateIdx?.value ?: 0) { vm?.noteName(noteId) ?: "" }
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(title = {
-                Text(text = noteTitle)
+                Text(
+                    text = noteTitle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clickable(enabled = true) {
+                        ctl.navigate("rename")
+                    })
             }, navigationIcon = {
                 IconButton(onClick = {
                     // Save and exit
@@ -298,6 +306,7 @@ fun RenameNote(noteId: Long, vm: NoteVM? = null, ctl: NavHostController = rememb
                                 .fillMaxWidth()
                                 .padding(4.dp),
                             maxLines = 1,
+                            singleLine = true,
                             label = {
                                 Text("Nuevo nombre")
                             }
