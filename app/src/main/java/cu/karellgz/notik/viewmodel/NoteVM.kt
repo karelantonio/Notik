@@ -13,7 +13,6 @@ import java.util.Date
 class NoteVM(app: Application) : AndroidViewModel(app) {
     private val db = NotesDb(app)
     val updateIdx = mutableStateOf(0)
-    val parseState = mutableStateOf<ToHtmlState>(ToHtmlState.Done(""))
 
 
     fun triggerRevalidation() {
@@ -32,7 +31,6 @@ class NoteVM(app: Application) : AndroidViewModel(app) {
     fun updateContent(id: Long, content: String) {
         // This should not trigger revalidation
         db.updateNoteContent(id, content)
-        convertToHtml(content)
     }
 
     fun updateColor(id: Long, newColor: Long) {
@@ -50,21 +48,29 @@ class NoteVM(app: Application) : AndroidViewModel(app) {
         triggerRevalidation()
     }
 
-    fun convertToHtml(data: String) {
-        parseState.value = ToHtmlState.Loading
+    fun convertToHtml(noteId: Long, dark: Boolean): String {
+        // This is actually pretty fast, no need to over engineer it
+        val data = noteContent(noteId)?:""
         val parser = Parser.builder().build()
         val doc = parser.parse(
             data.replace("\\\\(", "<span class=\"math-inline\">").replace("\\\\)", "</span>")
                 .replace("\\\\[", "<span class=\"math-display\">").replace("\\\\]", "</span>")
         )
         val rend = HtmlRenderer.builder().build()
-        val res = rend.render(doc)
-        parseState.value = ToHtmlState.Done(res)
+        val res = """
+            <html>
+                <head>
+                    <link rel="stylesheet" href="highlight.js/default.min.css">
+                    <script src="file:///android_asset/highlight.js/highlight.min.js"></script>
+                    <script>hljs.highlightAll();</script>
+                    <link rel="stylesheet" href="highlight.js/a11y-${if (dark) "dark" else "light"}.min.css">
+                    <link rel="stylesheet" href="preview-${if (dark) "dark" else "light"}.css">
+                </head>
+                <body>
+                    ${rend.render(doc)}
+                </body>
+            </html>
+        """.trimIndent()
+        return res
     }
-}
-
-sealed class ToHtmlState {
-    data object Loading : ToHtmlState();
-
-    data class Done(val result: String) : ToHtmlState()
 }

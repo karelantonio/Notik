@@ -57,7 +57,6 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import cu.karellgz.notik.db.NoteEntry
 import cu.karellgz.notik.viewmodel.NoteVM
-import cu.karellgz.notik.viewmodel.ToHtmlState
 import java.util.Date
 
 @Preview(
@@ -95,7 +94,7 @@ fun NoteScreen(noteId: Long, vm: NoteVM? = null, onExit: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainNoteScreen(noteId: Long, vm: NoteVM? = null, ctl: NavHostController, onExit: () -> Unit) {
-    val editing = rememberSaveable { mutableStateOf(true) }
+    val editing = rememberSaveable { mutableStateOf(false) }
     val content = rememberSaveable { mutableStateOf(vm?.noteContent(noteId) ?: "") }
 
     DisposableEffect(Unit) {
@@ -156,7 +155,6 @@ fun MainNoteScreen(noteId: Long, vm: NoteVM? = null, ctl: NavHostController, onE
         },
         floatingActionButton = {
 
-            Column {
                 FloatingActionButton(onClick = {
                     if (editing.value) {
                         vm?.updateContent(noteId, content.value)
@@ -170,7 +168,6 @@ fun MainNoteScreen(noteId: Long, vm: NoteVM? = null, ctl: NavHostController, onE
                         contentDescription = if (editing.value) "Done" else "Edit"
                     )
                 }
-            }
         },
         modifier = Modifier
             .fillMaxSize()
@@ -187,6 +184,7 @@ fun MainNoteScreen(noteId: Long, vm: NoteVM? = null, ctl: NavHostController, onE
                 )
             } else {
                 NotePreview(
+                    noteId = noteId,
                     vm = vm,
                     modifier = Modifier
                         .fillMaxSize()
@@ -211,28 +209,17 @@ fun NoteEdit(content: String, modifier: Modifier = Modifier, onTextChanged: (Str
 }
 
 @Composable
-fun NotePreview(modifier: Modifier = Modifier, vm: NoteVM? = null) {
+fun NotePreview(noteId: Long, modifier: Modifier = Modifier, vm: NoteVM? = null) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
 
+        val darkMode = isSystemInDarkTheme()
         val webViewState = remember {
             derivedStateOf {
-                when (val parse = vm?.parseState?.value) {
-                    null -> ""
-                    is ToHtmlState.Done -> parse.result
-                    is ToHtmlState.Loading -> ""
-                }
+                vm?.convertToHtml(noteId, dark = darkMode) ?: ""
             }
         }
 
-        when (vm?.parseState?.value) {
-            is ToHtmlState.Loading -> {
-                CircularProgressIndicator(modifier = Modifier.size(48.dp))
-            }
-
-            else -> {
-                WebView(content = webViewState)
-            }
-        }
+        WebView(content = webViewState, modifier = Modifier.fillMaxSize())
     }
 }
 

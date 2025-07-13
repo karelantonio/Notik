@@ -9,7 +9,11 @@ import androidx.compose.ui.viewinterop.AndroidView
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun WebView(content: State<String>, modifier: Modifier = Modifier) {
+fun WebView(
+    content: State<String>,
+    modifier: Modifier = Modifier,
+    baseUrl: String = "file:///android_asset/"
+) {
     AndroidView(factory = {
         android.webkit.WebView(it).apply {
             isClickable = false
@@ -17,9 +21,12 @@ fun WebView(content: State<String>, modifier: Modifier = Modifier) {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            settings.javaScriptEnabled = true
+            settings.apply {
+                javaScriptEnabled = true
+                allowFileAccess = true
+            }
         }
     }, modifier = modifier, update = {
-        it.loadData(content.value, "text/html", "utf-8")
+        it.loadDataWithBaseURL(baseUrl, content.value, "text/html", "utf-8", baseUrl)
     })
 }
