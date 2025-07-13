@@ -1,6 +1,8 @@
 package cu.karellgz.notik.ui
 
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
@@ -67,9 +69,16 @@ fun Main(vm: MainVM = viewModel()) {
                     val dirId = it.arguments?.getLong("dirId") ?: 0
 
                     val dirname = remember { vm.dirname(dirId) ?: "" }
-                    val items = remember { mutableStateOf(vm.listDir(dirId)) }
-
+                    // Using the update idx as the key ensures that whenever a change in the database
+                    // occurs (potentially in the Tree table) triggers recomposition
+                    val items = remember(vm.updateIdx.value) { mutableStateOf(vm.listDir(dirId)) }
                     val ctx = LocalContext.current
+
+                    val launcher = rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.StartActivityForResult()
+                    ) {
+                        vm.triggerRevalidation()
+                    }
 
                     DirScreen(
                         dirId = dirId,
@@ -78,18 +87,20 @@ fun Main(vm: MainVM = viewModel()) {
                         modifier = Modifier.fillMaxSize(),
                         ctl = ctl,
                         vm = vm,
-                        onNewFile = {
-                            val nId =
-                                vm.newNote(
-                                    name = "Nueva Nota",
-                                    color = Date().time % LightCardColors.size,
-                                    parent = dirId
-                                )
-                            // Update the notes
-                            items.value = vm.listDir(dirId)
+                        onNewNote = {
+                            val nId = vm.newNote(
+                                name = "Nueva Nota",
+                                color = Date().time % LightCardColors.size,
+                                parent = dirId
+                            )
                             val intent = Intent(ctx, NoteActivity::class.java)
                             intent.putExtra("noteId", nId)
-                            ctx.startActivity(intent)
+                            launcher.launch(intent)
+                        },
+                        onNoteClicked = { noteId ->
+                            val intent = Intent(ctx, NoteActivity::class.java)
+                            intent.putExtra("noteId", noteId)
+                            launcher.launch(intent)
                         }
                     )
                 }

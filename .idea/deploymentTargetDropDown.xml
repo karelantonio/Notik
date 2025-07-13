@@ -13,12 +13,12 @@
               <deviceKey>
                 <Key>
                   <type value="SERIAL_NUMBER" />
-                  <value value="192.168.240.112:5555" />
+                  <value value="e231ae540721" />
                 </Key>
               </deviceKey>
             </Target>
           </runningDeviceTargetSelectedWithDropDown>
-          <timeTargetWasSelectedWithDropDown value="2025-07-12T15:43:32.970093836Z" />
+          <timeTargetWasSelectedWithDropDown value="2025-07-13T03:08:35.831522213Z" />
         </State>
       </entry>
     </value>

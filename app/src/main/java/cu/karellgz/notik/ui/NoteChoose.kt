@@ -89,7 +89,7 @@ fun PreviewDarkNoteChoose() {
 fun NoteChoose(
     items: List<DirItem>,
     modifier: Modifier = Modifier,
-    onFileClicked: (Long) -> Unit = {},
+    onNoteClicked: (Long) -> Unit = {},
     onDirClicked: (Long) -> Unit = {}
 ) {
 
@@ -104,7 +104,7 @@ fun NoteChoose(
                         color = item.color,
                         content = item.content,
                         upd = item.updDate,
-                        onClick = { onFileClicked(item.id) },
+                        onClick = { onNoteClicked(item.id) },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

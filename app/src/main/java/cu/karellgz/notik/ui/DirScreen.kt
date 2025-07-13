@@ -65,14 +65,14 @@ fun DirScreen(
     modifier: Modifier = Modifier,
     ctl: NavHostController = rememberNavController(),
     vm: MainVM? = null,
-    onNewFile: () -> Unit,
+    onNewNote: () -> Unit = {},
+    onNoteClicked: (Long) -> Unit = {},
 ) {
-    val ctx = LocalContext.current
 
     AppTheme {
         Scaffold(floatingActionButton = {
             FloatingActionButton(onClick = {
-                onNewFile()
+                onNewNote()
             }) {
                 Icon(
                     painter = painterResource(id = R.drawable.note_plus_outline),
@@ -94,12 +94,7 @@ fun DirScreen(
                 onDirClicked = { dirClicked ->
                     ctl.navigate("directory/$dirClicked")
                 },
-                onFileClicked = { noteId ->
-
-                    val intent = Intent(ctx, NoteActivity::class.java)
-                    intent.putExtra("noteId", noteId)
-                    ctx.startActivity(intent)
-                }
+                onNoteClicked = onNoteClicked
             )
         }
     }
@@ -154,7 +149,7 @@ fun DirScreenBar(
 fun DirScreenContent(
     items: List<DirItem>,
     modifier: Modifier = Modifier,
-    onFileClicked: (Long) -> Unit = {},
+    onNoteClicked: (Long) -> Unit = {},
     onDirClicked: (Long) -> Unit = {},
 ) {
 
@@ -197,7 +192,7 @@ fun DirScreenContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .scrollable(state = scroll, Orientation.Vertical),
-                onFileClicked = onFileClicked,
+                onNoteClicked = onNoteClicked,
                 onDirClicked = onDirClicked,
             )
         }
@@ -207,19 +202,19 @@ fun DirScreenContent(
 @Preview
 @Composable
 fun EmptyMainDir() {
-    DirScreen(dir = "/", dirId = 0, items = emptyList()) {}
+    DirScreen(dir = "/", dirId = 0, items = emptyList())
 }
 
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_UNDEFINED)
 @Composable
 fun EmptyDarkMainDir() {
-    DirScreen(dir = "/", dirId = 0, items = emptyList()) {}
+    DirScreen(dir = "/", dirId = 0, items = emptyList())
 }
 
 @Preview
 @Composable
 fun OnlyOnePreview() {
-    DirScreen(dir = "/", dirId = 0, items = listOf(DirItem.Dir(name = "candela", id = 1))) {}
+    DirScreen(dir = "/", dirId = 0, items = listOf(DirItem.Dir(name = "candela", id = 1)))
 }
 
 @Preview
@@ -245,7 +240,7 @@ fun ManyPreview() {
                 content = ""
             ),
         )
-    ) {}
+    )
 }
 
 @Preview
@@ -286,5 +281,5 @@ fun TooManyPreview() {
             DirItem.Dir(name = "elDiavlo", id = 1),
             DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
         )
-    ) {}
+    )
 }
