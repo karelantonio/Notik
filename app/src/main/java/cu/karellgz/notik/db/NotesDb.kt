@@ -99,6 +99,26 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
     }
 
 
+    fun updateTitle(note: Long, newTitle: String) {
+        val db = writableDatabase
+        val cv = ContentValues()
+        cv.put(Contract.Note.NAME, newTitle)
+        cv.put(Contract.Note.LAST_UPDATE, Date().time)
+        db.update(Contract.Note.TABLENAME, cv, "id=$note", emptyArray())
+        db.close()
+    }
+
+
+    fun updateColor(note: Long, newColor: Long) {
+        val db = writableDatabase
+        val cv = ContentValues()
+        cv.put(Contract.Note.COLOR, newColor)
+        cv.put(Contract.Note.LAST_UPDATE, Date().time)
+        db.update(Contract.Note.TABLENAME, cv, "id=$note", emptyArray())
+        db.close()
+    }
+
+
     fun updateNoteContent(note: Long, content: String) {
         val db = writableDatabase
         val cv = ContentValues()
