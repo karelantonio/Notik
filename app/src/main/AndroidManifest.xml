@@ -20,7 +20,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".NoteActivity" android:exported="false" android:theme="@style/Theme.AppTheme" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".NoteActivity" android:exported="false" android:theme="@style/Theme.AppTheme"/>
 
     </application>
 
