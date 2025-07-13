@@ -76,5 +76,7 @@ dependencies {
     implementation(libs.androidx.navigation.runtime.ktx)
     implementation(libs.androidx.navigation.runtime)
 
+    implementation(libs.org.commonmark.commonmark)
+
     //implementation(libs.accompanist.webview)
 }

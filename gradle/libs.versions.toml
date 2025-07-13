@@ -35,6 +35,8 @@ androidx-navigation-common-ktx = { group = "androidx.navigation", name ="navigat
 androidx-navigation-runtime = { group = "androidx.navigation", name ="navigation-runtime", version.ref = "navigationCompose" }
 androidx-navigation-runtime-ktx = { group = "androidx.navigation", name ="navigation-runtime-ktx", version.ref = "navigationCompose" }
 
+org-commonmark-commonmark = { group = "org.commonmark", name = "commonmark", version="0.17.0" }
+
 #accompanist-webview = { group = "com.google.accompanist", name = "accompanist-webview", version.ref = "accompanistWebview" }
 
 [plugins]
