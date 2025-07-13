@@ -40,52 +40,46 @@ fun NewDirScreen(
     vm: MainVM? = null
 ) {
     AppTheme {
-        Box(modifier = modifier, contentAlignment = Alignment.Center) {
-            Dialog(onDismissRequest = { ctl.popBackStack() }) {
-                ElevatedCard {
-                    Column(modifier = Modifier.padding(24.dp)) {
-                        Text(
-                            text = "Dale un nombre",
-                            style = MaterialTheme.typography.titleLarge
-                        )
+        BasicDialog(modifier = modifier, onDismissRequest = { ctl.popBackStack() }) {
+            Text(
+                text = "Nuevo directorio",
+                style = MaterialTheme.typography.titleLarge
+            )
 
-                        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-                        Text(text = "NOTA: A pesar de que puedes crear varios directorios con el mismo nombre, luego puede resultarte confuso.")
+            Text(text = "NOTA: A pesar de que puedes crear varios directorios con el mismo nombre, luego puede resultarte confuso.")
 
-                        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-                        val text = rememberSaveable { mutableStateOf("") }
+            val text = rememberSaveable { mutableStateOf("") }
 
-                        OutlinedTextField(
-                            value = text.value,
-                            onValueChange = { text.value = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            label = {
-                                Text(text = "Nombre")
-                            }
-                        )
+            OutlinedTextField(
+                value = text.value,
+                onValueChange = { text.value = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = {
+                    Text(text = "Nombre")
+                }
+            )
 
-                        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.End,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            TextButton(onClick = {
-                                if (vm != null) {
-                                    // Create the dir and navigate there
-                                    val newId = vm.newDir(text.value.trim(), parent)
-                                    ctl.popBackStack()
-                                    ctl.navigate("directory/$newId")
-                                }
-                            }, enabled = text.value.trim().isNotEmpty()) {
-                                Text(text = "Crear")
-                            }
-                        }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                TextButton(onClick = {
+                    if (vm != null) {
+                        // Create the dir and navigate there
+                        val newId = vm.newDir(text.value.trim(), parent)
+                        ctl.popBackStack()
+                        ctl.navigate("directory/$newId")
                     }
+                }, enabled = text.value.trim().isNotEmpty()) {
+                    Text(text = "Crear")
                 }
             }
         }
