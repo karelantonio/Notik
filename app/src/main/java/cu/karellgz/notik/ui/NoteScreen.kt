@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
@@ -34,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -54,6 +57,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import cu.karellgz.notik.db.NoteEntry
 import cu.karellgz.notik.viewmodel.NoteVM
+import cu.karellgz.notik.viewmodel.ToHtmlState
 import java.util.Date
 
 @Preview(
@@ -183,7 +187,7 @@ fun MainNoteScreen(noteId: Long, vm: NoteVM? = null, ctl: NavHostController, onE
                 )
             } else {
                 NotePreview(
-                    content = content.value,
+                    vm = vm,
                     modifier = Modifier
                         .fillMaxSize()
                 )
@@ -207,8 +211,29 @@ fun NoteEdit(content: String, modifier: Modifier = Modifier, onTextChanged: (Str
 }
 
 @Composable
-fun NotePreview(content: String, modifier: Modifier = Modifier) {
-    Text(text = content, modifier = modifier)
+fun NotePreview(modifier: Modifier = Modifier, vm: NoteVM? = null) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+
+        val webViewState = remember {
+            derivedStateOf {
+                when (val parse = vm?.parseState?.value) {
+                    null -> ""
+                    is ToHtmlState.Done -> parse.result
+                    is ToHtmlState.Loading -> ""
+                }
+            }
+        }
+
+        when (vm?.parseState?.value) {
+            is ToHtmlState.Loading -> {
+                CircularProgressIndicator(modifier = Modifier.size(48.dp))
+            }
+
+            else -> {
+                WebView(content = webViewState)
+            }
+        }
+    }
 }
 
 @Preview

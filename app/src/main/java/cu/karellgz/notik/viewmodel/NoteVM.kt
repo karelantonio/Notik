@@ -32,6 +32,7 @@ class NoteVM(app: Application) : AndroidViewModel(app) {
     fun updateContent(id: Long, content: String) {
         // This should not trigger revalidation
         db.updateNoteContent(id, content)
+        convertToHtml(content)
     }
 
     fun updateColor(id: Long, newColor: Long) {
