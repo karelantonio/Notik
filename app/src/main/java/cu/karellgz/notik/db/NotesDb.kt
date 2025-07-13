@@ -229,6 +229,15 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         db.close()
         return newId
     }
+
+    /**
+     * Remove the given note (TODO: Add a trashcan)
+     */
+    fun removeNote(note: Long) {
+        val db = writableDatabase
+        db.delete(Contract.Note.TABLENAME, "id=$note", emptyArray())
+        db.close()
+    }
 }
 
 const val DATABASE_NAME = "notes.db"

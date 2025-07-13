@@ -1,23 +1,28 @@
 package cu.karellgz.notik.ui
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -26,8 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
@@ -36,14 +40,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.Wallpapers
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -78,9 +81,8 @@ fun NoteScreen(noteId: Long, vm: NoteVM? = null, onExit: () -> Unit) {
                 }
 
                 dialog("delete") {
-
+                    DeleteNote(noteId, ctl, vm, onExit)
                 }
-
             }
         }
     }
@@ -124,6 +126,27 @@ fun MainNoteScreen(noteId: Long, vm: NoteVM? = null, ctl: NavHostController, onE
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "Navigate back"
                     )
+                }
+            }, actions = {
+                val dropDownVis = remember { mutableStateOf(false) }
+
+                IconButton(onClick = { dropDownVis.value = !dropDownVis.value }) {
+                    Icon(imageVector = Icons.Default.MoreVert, contentDescription = "More options")
+                }
+
+                DropdownMenu(
+                    expanded = dropDownVis.value,
+                    onDismissRequest = { dropDownVis.value = false }) {
+
+                    DropdownMenuItem(leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Delete"
+                        )
+                    }, text = { Text(text = "Eliminar") }, onClick = {
+                        dropDownVis.value = false
+                        ctl.navigate("delete")
+                    })
                 }
             })
         },
@@ -186,4 +209,45 @@ fun NoteEdit(content: String, modifier: Modifier = Modifier, onTextChanged: (Str
 @Composable
 fun NotePreview(content: String, modifier: Modifier = Modifier) {
     Text(text = content, modifier = modifier)
+}
+
+@Preview
+@Composable
+fun DeleteNote(
+    noteId: Long = 0,
+    ctl: NavHostController = rememberNavController(),
+    vm: NoteVM? = null,
+    onExit: () -> Unit = {}
+) {
+    AppTheme {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Dialog(onDismissRequest = { ctl.popBackStack() }) {
+                ElevatedCard {
+                    Column(modifier = Modifier.padding(24.dp)) {
+                        Text(
+                            "¿Seguro que deseas eliminar la nota?",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Text(
+                            "Esta acción no se puede deshacer",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            TextButton(onClick = {
+                                vm?.removeNote(noteId)
+                                onExit()
+                            }) {
+                                Text("Eliminar")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

@@ -40,4 +40,9 @@ class NoteVM(app: Application) : AndroidViewModel(app) {
         db.updateTitle(id, newTitle)
         triggerRevalidation()
     }
+
+    fun removeNote(id: Long) {
+        db.removeNote(id)
+        triggerRevalidation()
+    }
 }
