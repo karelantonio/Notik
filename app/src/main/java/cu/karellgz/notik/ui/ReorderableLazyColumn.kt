@@ -1,6 +1,7 @@
 package cu.karellgz.notik.ui
 
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -37,12 +38,12 @@ fun <T> ReorderableLazyColumn(
 
     // Source: artemsi93@medium.com
     LazyColumn(modifier = modifier.pointerInput(key1 = list) {
-        detectDragGestures(onDragStart = { offset ->
+        detectDragGesturesAfterLongPress(onDragStart = { offset ->
             val idx = stateList.layoutInfo.visibleItemsInfo.asIterable()
                 .firstOrNull { item -> offset.y.toInt() in item.offset..(item.offset + item.size) }?.index
             if (idx == null) {
                 // No item?
-                return@detectDragGestures
+                return@detectDragGesturesAfterLongPress
             }
             draggedItem.value = idx
         }, onDragEnd = {
@@ -53,7 +54,7 @@ fun <T> ReorderableLazyColumn(
             pInput.consume()
             delta.value += amt.y
 
-            if (draggedItem.value < 0) return@detectDragGestures
+            if (draggedItem.value < 0) return@detectDragGesturesAfterLongPress
 
             val focusedItem = stateList.layoutInfo.visibleItemsInfo[draggedItem.value]
             val mid = focusedItem.offset + delta.value + focusedItem.size / 2
@@ -82,7 +83,7 @@ fun <T> ReorderableLazyColumn(
                                 delta.value = D - other.offset - other.size + focusedItem.size
                                 draggedItem.value = other.index
                             }
-                            return@detectDragGestures
+                            return@detectDragGesturesAfterLongPress
                         }
                     } else {
                         // Right
@@ -99,7 +100,7 @@ fun <T> ReorderableLazyColumn(
                                 delta.value = D - other.offset
                                 draggedItem.value = other.index
                             }
-                            return@detectDragGestures
+                            return@detectDragGesturesAfterLongPress
                         }
                     }
                 }
