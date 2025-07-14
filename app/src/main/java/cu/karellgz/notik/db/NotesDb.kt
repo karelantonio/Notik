@@ -46,7 +46,8 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
             parent = cursor.getLongOrNull(1) ?: return null,
             name = cursor.getStringOrNull(2) ?: return null,
             creationDate = Date(cursor.getLongOrNull(3) ?: return null),
-            modifyDate = Date(cursor.getLongOrNull(4) ?: return null)
+            modifyDate = Date(cursor.getLongOrNull(4) ?: return null),
+            seq = cursor.getLongOrNull(5) ?: return null
         )
     }
 
@@ -58,7 +59,8 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
             content = cursor.getStringOrNull(3) ?: return null,
             creationDate = Date(cursor.getLongOrNull(4) ?: return null),
             modifyDate = Date(cursor.getLongOrNull(5) ?: return null),
-            color = cursor.getLongOrNull(6) ?: return null
+            color = cursor.getLongOrNull(6) ?: return null,
+            seq = cursor.getLongOrNull(7) ?: return null
         )
     }
 
@@ -187,7 +189,7 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         val db = readableDatabase
 
         val curs = db.rawQuery(
-            "SELECT * FROM ${Contract.Tree.TABLENAME} WHERE ${Contract.Tree.PARENT}=$parent AND ${Contract.Tree.ID}!=0 ORDER BY -${Contract.Tree.SEQ}",
+            "SELECT * FROM ${Contract.Tree.TABLENAME} WHERE ${Contract.Tree.PARENT}=$parent AND ${Contract.Tree.ID}!=0 ORDER BY ${Contract.Tree.SEQ}",
             emptyArray()
         )
         val res = mutableListOf<DirEntry>()
@@ -211,7 +213,7 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         val db = readableDatabase
 
         val curs = db.rawQuery(
-            "SELECT * FROM ${Contract.Note.TABLENAME} WHERE ${Contract.Note.PARENT_DIR}=$parent ORDER BY -${Contract.Note.SEQ}",
+            "SELECT * FROM ${Contract.Note.TABLENAME} WHERE ${Contract.Note.PARENT_DIR}=$parent ORDER BY ${Contract.Note.SEQ}",
             emptyArray()
         )
         val res = mutableListOf<NoteEntry>()
@@ -309,6 +311,7 @@ internal sealed class Contract {
         const val NAME = "name"
         const val DATE = "creation_date"
         const val LAST_UPDATE = "update_date"
+
         // Used for ordering purposes
         const val SEQ = "seq"
     }
@@ -322,6 +325,7 @@ internal sealed class Contract {
         const val DATE = "creation_date"
         const val LAST_UPDATE = "update_date"
         const val COLOR = "color"
+
         // Used for ordering purposes
         const val SEQ = "seq"
     }
@@ -332,7 +336,8 @@ data class DirEntry(
     val parent: Long,
     val name: String,
     val creationDate: Date,
-    val modifyDate: Date
+    val modifyDate: Date,
+    val seq: Long
 )
 
 data class NoteEntry(
@@ -343,4 +348,5 @@ data class NoteEntry(
     val creationDate: Date,
     val modifyDate: Date,
     val color: Long,
+    val seq: Long
 )

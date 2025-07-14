@@ -5,10 +5,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -18,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
-import androidx.navigation.activity
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
@@ -26,7 +21,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import cu.karellgz.notik.NoteActivity
 import cu.karellgz.notik.utils.LightCardColors
+import cu.karellgz.notik.viewmodel.DirItem
 import cu.karellgz.notik.viewmodel.MainVM
+import java.util.Collections
 import java.util.Date
 
 @Composable
@@ -101,6 +98,32 @@ fun Main(vm: MainVM = viewModel()) {
                             val intent = Intent(ctx, NoteActivity::class.java)
                             intent.putExtra("noteId", noteId)
                             launcher.launch(intent)
+                        },
+                        onSwapped = { idxA, idxB ->
+
+                            val ditems = items.value
+
+                            // Swap
+                            Collections.swap(ditems, idxA, idxB)
+
+                            val itemA = ditems[idxA]
+                            val itemB = ditems[idxB]
+
+                            if (itemA is DirItem.Note && itemB is DirItem.Note) {
+                                vm.updateNoteSeq(itemA.id, itemB.seq)
+                                vm.updateNoteSeq(itemB.id, itemA.seq)
+
+                                val t = itemA.seq
+                                itemA.seq = itemB.seq
+                                itemB.seq = t
+                            } else if (itemA is DirItem.Dir && itemB is DirItem.Dir) {
+                                vm.updateDirSeq(itemA.id, itemB.seq)
+                                vm.updateDirSeq(itemB.id, itemA.seq)
+
+                                val t = itemA.seq
+                                itemA.seq = itemB.seq
+                                itemB.seq = t
+                            }
                         }
                     )
                 }

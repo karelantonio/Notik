@@ -55,6 +55,7 @@ import cu.karellgz.notik.R
 import cu.karellgz.notik.utils.LightCardColors
 import cu.karellgz.notik.viewmodel.DirItem
 import cu.karellgz.notik.viewmodel.MainVM
+import java.util.Collections
 import java.util.Date
 
 @Composable
@@ -67,6 +68,7 @@ fun DirScreen(
     vm: MainVM? = null,
     onNewNote: () -> Unit = {},
     onNoteClicked: (Long) -> Unit = {},
+    onSwapped: (idxA: Int, idxB: Int) -> Unit
 ) {
 
     AppTheme {
@@ -94,7 +96,8 @@ fun DirScreen(
                 onDirClicked = { dirClicked ->
                     ctl.navigate("directory/$dirClicked")
                 },
-                onNoteClicked = onNoteClicked
+                onNoteClicked = onNoteClicked,
+                onSwapped = onSwapped
             )
         }
     }
@@ -151,6 +154,7 @@ fun DirScreenContent(
     modifier: Modifier = Modifier,
     onNoteClicked: (Long) -> Unit = {},
     onDirClicked: (Long) -> Unit = {},
+    onSwapped: (idxA: Int, idxB: Int) -> Unit
 ) {
 
     val scroll = rememberScrollState()
@@ -194,6 +198,7 @@ fun DirScreenContent(
                     .scrollable(state = scroll, Orientation.Vertical),
                 onNoteClicked = onNoteClicked,
                 onDirClicked = onDirClicked,
+                onSwapped = onSwapped
             )
         }
     }
@@ -202,84 +207,56 @@ fun DirScreenContent(
 @Preview
 @Composable
 fun EmptyMainDir() {
-    DirScreen(dir = "/", dirId = 0, items = emptyList())
+    DirScreen(dir = "/", dirId = 0, items = emptyList()) { _, _ -> }
 }
 
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_UNDEFINED)
 @Composable
 fun EmptyDarkMainDir() {
-    DirScreen(dir = "/", dirId = 0, items = emptyList())
+    DirScreen(dir = "/", dirId = 0, items = emptyList()) { _, _ -> }
 }
 
 @Preview
 @Composable
 fun OnlyOnePreview() {
-    DirScreen(dir = "/", dirId = 0, items = listOf(DirItem.Dir(name = "candela", id = 1)))
+    DirScreen(
+        dir = "/",
+        dirId = 0,
+        items = listOf(DirItem.Dir(name = "candela", id = 1, seq = 0))
+    ) { _, _ -> }
 }
 
 @Preview
 @Composable
 fun ManyPreview() {
-    DirScreen(
-        dir = "/", dirId = 0, items = listOf(
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
+
+    val items = remember {
+        mutableListOf(
+            DirItem.Dir(name = "candela", id = 1, seq = 0),
+            DirItem.Dir(name = "waos", id = 1, seq = 1),
+            DirItem.Dir(name = "elDiavlo", id = 1, seq = 1),
             DirItem.Note(
                 name = "yijau",
                 id = 1,
                 color = 0,
                 updDate = Date(),
                 content = "example candela",
+                seq = 3
             ),
             DirItem.Note(
                 name = "yijau segudna patre",
                 id = 1,
                 color = 3,
                 updDate = Date(),
-                content = ""
+                content = "",
+                seq = 4
             ),
         )
-    )
-}
+    }
 
-@Preview
-@Composable
-fun TooManyPreview() {
     DirScreen(
-        dir = "/", dirId = 0, items = listOf(
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
-            DirItem.Dir(name = "candela", id = 1),
-            DirItem.Dir(name = "waos", id = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1),
-            DirItem.Note(name = "yijau", id = 1, color = 0, updDate = Date(), content = "ejemplo"),
-        )
-    )
+        dir = "/", dirId = 0, items = items
+    ) { idxA, idxB ->
+        Collections.swap(items, idxA, idxB)
+    }
 }

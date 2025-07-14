@@ -15,7 +15,7 @@ class MainVM(app: Application) : AndroidViewModel(app) {
 
     fun wrap_to_40_chars(s: String): String {
         val trimmed = s.trim()
-        return trimmed.substring(0..< min(trimmed.length, 40))
+        return trimmed.substring(0..<min(trimmed.length, 40))
     }
 
     /**
@@ -29,9 +29,17 @@ class MainVM(app: Application) : AndroidViewModel(app) {
      * List all the items inside the given directory
      */
     fun listDir(dir: Long): List<DirItem> {
-        val dirs = db.listDirs(dir).map { DirItem.Dir(it.name, it.id) }
-        val notes = db.listNotes(dir).map { DirItem.Note(it.name, it.id, it.color, it.modifyDate, wrap_to_40_chars(it.content)) }
-
+        val dirs = db.listDirs(dir).map { DirItem.Dir(it.name, it.id, it.seq) }
+        val notes = db.listNotes(dir).map {
+            DirItem.Note(
+                it.name,
+                it.id,
+                it.color,
+                it.modifyDate,
+                wrap_to_40_chars(it.content),
+                it.seq
+            )
+        }
         return dirs + notes
     }
 
@@ -48,14 +56,36 @@ class MainVM(app: Application) : AndroidViewModel(app) {
     /**
      * Create a new note and return the new ID
      */
-    fun newNote(name: String, color: Long, parent: Long, content:String="", ): Long {
-        val new = db.newNote(name=name, content=content, color=color, parent=parent)
+    fun newNote(name: String, color: Long, parent: Long, content: String = ""): Long {
+        val new = db.newNote(name = name, content = content, color = color, parent = parent)
         triggerRevalidation()
         return new
+    }
+
+    /**
+     * Update the note seq ID, should not trigger anything
+     */
+    fun updateNoteSeq(noteId: Long, seq: Long) {
+        db.updateNoteSeq(noteId = noteId, seq = seq)
+    }
+
+    /**
+     * Update the dir seq ID, should not trigger anything
+     */
+    fun updateDirSeq(noteId: Long, seq: Long) {
+        db.updateNoteSeq(noteId = noteId, seq = seq)
     }
 }
 
 sealed class DirItem {
-    data class Note(val name: String, val id: Long, val color: Long, val updDate: Date, val content: String) : DirItem()
-    data class Dir(val name: String, val id: Long) : DirItem()
+    data class Note(
+        val name: String,
+        val id: Long,
+        val color: Long,
+        val updDate: Date,
+        val content: String,
+        var seq: Long,
+    ) : DirItem()
+
+    data class Dir(val name: String, val id: Long, var seq: Long) : DirItem()
 }

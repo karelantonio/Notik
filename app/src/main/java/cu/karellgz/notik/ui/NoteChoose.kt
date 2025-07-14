@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ElevatedCard
@@ -23,6 +25,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,21 +45,28 @@ import cu.karellgz.notik.viewmodel.DirItem
 import java.text.DateFormat
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Collections
 import java.util.Date
+import kotlin.math.abs
 
 @Preview(showSystemUi = true, showBackground = true)
 @Composable
 fun PreviewNoteChoose() {
+    val items = remember {
+        mutableListOf(
+            DirItem.Dir("Important", 1, 1),
+            DirItem.Dir("My stuff", 2, 2),
+            DirItem.Note("My First", 0, 3, Date(), "1no", 4),
+            DirItem.Note("NoteScreen", 1, 2, Date(), "do2", 5)
+        )
+    }
     AppTheme {
-        Surface {
+        Surface(modifier = Modifier.fillMaxSize()) {
             NoteChoose(
-                items = listOf(
-                    DirItem.Dir("Important", 1),
-                    DirItem.Dir("My stuff", 2),
-                    DirItem.Note("My First", 0, 0, Date(), "1no"),
-                    DirItem.Note("NoteScreen", 1, 2, Date(), "do2")
-                ),
-            )
+                items = items,
+            ) { idxA, idxB ->
+                Collections.swap(items, idxA, idxB)
+            }
         }
     }
 }
@@ -65,22 +78,28 @@ fun PreviewNoteChoose() {
 )
 @Composable
 fun PreviewDarkNoteChoose() {
+    val items = remember {
+        mutableListOf(
+            DirItem.Dir("Important", 1, 90),
+            DirItem.Dir("My stuff", 2, 1),
+            DirItem.Note("My First", 0, 0, Date(), content = "", 32),
+            DirItem.Note(
+                "NoteScreen",
+                1,
+                2,
+                Date(),
+                content = "Candela contenido asdasdasd", 12
+            )
+        )
+    }
+
     AppTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             NoteChoose(
-                items = listOf(
-                    DirItem.Dir("Important", 1),
-                    DirItem.Dir("My stuff", 2),
-                    DirItem.Note("My First", 0, 0, Date(), content = ""),
-                    DirItem.Note(
-                        "NoteScreen",
-                        1,
-                        2,
-                        Date(),
-                        content = "Candela contenido asdasdasd"
-                    )
-                ),
-            )
+                items = items,
+            ) { idxA, idxB ->
+                Collections.swap(items, idxA, idxB)
+            }
         }
     }
 }
@@ -90,32 +109,56 @@ fun NoteChoose(
     items: List<DirItem>,
     modifier: Modifier = Modifier,
     onNoteClicked: (Long) -> Unit = {},
-    onDirClicked: (Long) -> Unit = {}
+    onDirClicked: (Long) -> Unit = {},
+    onSwapped: (idxA: Int, idxB: Int) -> Unit // Mandatory handle the case
 ) {
 
-    LazyColumn(
-        modifier = modifier
-    ) {
-        items(items) { item ->
-            when (item) {
-                is DirItem.Note -> {
-                    FileItem(
-                        title = item.name,
-                        color = item.color,
-                        content = item.content,
-                        upd = item.updDate,
-                        onClick = { onNoteClicked(item.id) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+    val state = remember(key1 = items) { LazyListState() }
 
-                is DirItem.Dir -> {
-                    DirItem(
-                        title = item.name,
-                        onClick = { onDirClicked(item.id) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+    val dragged = remember(key1 = items) { mutableStateOf(-1) }
+
+    val delta = remember(key1 = items) { mutableStateOf(0f) }
+
+    ReorderableLazyColumn(
+        list = items,
+        stateList = state,
+        delta = delta,
+        draggedItem = dragged,
+        modifier = modifier,
+        onMoveTo = { idxA, idxB, itemA, itemB ->
+            println("onMoveTo: $idxA $idxB $itemA $itemB")
+
+            if(abs(idxA-idxB)>1){
+                return@ReorderableLazyColumn false
+            }
+            if (itemA is DirItem.Dir && itemB is DirItem.Dir) {
+                onSwapped(idxA, idxB)
+                return@ReorderableLazyColumn true
+            } else if (itemA is DirItem.Note && itemB is DirItem.Note) {
+                onSwapped(idxA, idxB)
+                return@ReorderableLazyColumn true
+            }
+            return@ReorderableLazyColumn false
+        }
+    ) { item, mod ->
+        when (item) {
+            is DirItem.Note -> {
+                FileItem(
+                    title = item.name,
+                    color = item.color,
+                    content = item.content,
+                    upd = item.updDate,
+                    onClick = { onNoteClicked(item.id) },
+                    modifier = mod.fillMaxWidth()
+                )
+            }
+
+            is DirItem.Dir -> {
+                DirItem(
+                    title = item.name,
+                    onClick = { onDirClicked(item.id) },
+                    modifier = mod.fillMaxWidth()
+                )
             }
         }
     }

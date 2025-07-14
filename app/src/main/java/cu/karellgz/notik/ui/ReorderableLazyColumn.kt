@@ -3,12 +3,14 @@ package cu.karellgz.notik.ui
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Card
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,22 +20,22 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import cu.karellgz.notik.viewmodel.DirItem
 import java.util.Collections
 
 @Composable
 fun <T> ReorderableLazyColumn(
     list: List<T>,
     modifier: Modifier = Modifier,
-    onMoveTo: (Int, Int) -> Boolean,
+    stateList: LazyListState = rememberLazyListState(),
+    draggedItem: MutableState<Int> = remember { mutableStateOf(-1) },
+    delta: MutableState<Float> = remember { mutableStateOf(0f) },
+    onMoveTo: (Int, Int, T, T) -> Boolean,
     content: @Composable (T, Modifier) -> Unit
 ) {
 
-    val stateList = rememberLazyListState()
-    val draggedItem = remember { mutableStateOf<Int>(-1) }
-    val delta = remember { mutableStateOf(0f) }
-
     // Source: artemsi93@medium.com
-    LazyColumn(modifier = modifier.pointerInput(key1 = stateList) {
+    LazyColumn(modifier = modifier.pointerInput(key1 = list) {
         detectDragGestures(onDragStart = { offset ->
             val idx = stateList.layoutInfo.visibleItemsInfo.asIterable()
                 .firstOrNull { item -> offset.y.toInt() in item.offset..(item.offset + item.size) }?.index
@@ -69,7 +71,13 @@ fun <T> ReorderableLazyColumn(
                         val rbound = other.offset + other.size - focusedItem.size
 
                         if (mid > rbound) {
-                            if (onMoveTo(draggedItem.value, other.index)) {
+                            if (onMoveTo(
+                                    draggedItem.value,
+                                    other.index,
+                                    list[draggedItem.value],
+                                    list[other.index]
+                                )
+                            ) {
                                 delta.value = D - other.offset - other.size + focusedItem.size
                                 draggedItem.value = other.index
                             }
@@ -80,7 +88,13 @@ fun <T> ReorderableLazyColumn(
                         val lbound = other.offset + focusedItem.size
 
                         if (mid < lbound) {
-                            if (onMoveTo(draggedItem.value, other.index)) {
+                            if (onMoveTo(
+                                    draggedItem.value,
+                                    other.index,
+                                    list[draggedItem.value],
+                                    list[other.index]
+                                )
+                            ) {
                                 delta.value = D - other.offset
                                 draggedItem.value = other.index
                             }
@@ -95,7 +109,13 @@ fun <T> ReorderableLazyColumn(
             delta.value = 0f
         })
     }, state = stateList) {
-        itemsIndexed(list) { idx, item ->
+        itemsIndexed(list, key = { idx, value ->
+            when (value) {
+                is DirItem.Note -> value.id * 2
+                is DirItem.Dir -> value.id * 2 + 1
+                else -> 0
+            }
+        }) { idx, item ->
 
             val mod = if (idx == draggedItem.value) {
                 Modifier
@@ -116,7 +136,7 @@ fun PreviewReorderableLazyColumn() {
 
     val list = remember { mutableListOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13) }
 
-    ReorderableLazyColumn(list = list, onMoveTo = { from, to ->
+    ReorderableLazyColumn(list = list, onMoveTo = { from, to, _, _ ->
         //Collections.swap(list, from, to)
         false
     }) { it, mod ->
