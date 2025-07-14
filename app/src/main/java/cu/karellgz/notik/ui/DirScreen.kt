@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.widget.Toast
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.scrollable
@@ -33,16 +34,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltipBox
 import androidx.compose.material3.PlainTooltipState
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -59,6 +67,7 @@ import cu.karellgz.notik.viewmodel.MainVM
 import java.util.Collections
 import java.util.Date
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DirScreen(
     dir: String,
@@ -71,6 +80,7 @@ fun DirScreen(
     onNoteClicked: (Long) -> Unit = {},
     onSwapped: (idxA: Int, idxB: Int) -> Unit
 ) {
+    val scrollBehaviour = TopAppBarDefaults.pinnedScrollBehavior()
 
     AppTheme {
         Scaffold(floatingActionButton = {
@@ -87,18 +97,21 @@ fun DirScreen(
                 isRoot = ctl.previousBackStackEntry == null,
                 onNavigateBack = { ctl.popBackStack() },
                 onNewDir = { ctl.navigate("newdir/$dirId") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                scrollBehaviour = scrollBehaviour,
             )
         }, modifier = modifier) {
             DirScreenContent(
-                items, modifier = Modifier
+                items,
+                modifier = Modifier
                     .fillMaxSize()
-                    .padding(it),
+                    .padding(it)
+                    .nestedScroll(connection = scrollBehaviour.nestedScrollConnection),
                 onDirClicked = { dirClicked ->
                     ctl.navigate("directory/$dirClicked")
                 },
                 onNoteClicked = onNoteClicked,
-                onSwapped = onSwapped
+                onSwapped = onSwapped,
             )
         }
     }
@@ -109,44 +122,51 @@ fun DirScreen(
 fun DirScreenBar(
     modifier: Modifier = Modifier,
     isRoot: Boolean = false,
+    showElevation: Boolean = false,
+    scrollBehaviour: TopAppBarScrollBehavior? = null,
     onNavigateBack: () -> Unit,
     onNewDir: () -> Unit
 ) {
     val dropdownExpanded = remember { mutableStateOf(false) }
 
-    CenterAlignedTopAppBar(title = { Text(text = "Notas") }, navigationIcon = {
-        if (!isRoot) {
-            IconButton(onClick = onNavigateBack) {
-                Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Volver")
-            }
-        }
-    }, modifier = modifier, actions = {
+    Surface(modifier = modifier.shadow(if (showElevation) 4.dp else 0.dp)) {
+        CenterAlignedTopAppBar(
+            title = { Text(text = "Notas") },
+            scrollBehavior = scrollBehaviour,
+            navigationIcon = {
+                if (!isRoot) {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Volver")
+                    }
+                }
+            }, modifier = Modifier.fillMaxWidth(), actions = {
 
-        IconButton(
-            onClick = { dropdownExpanded.value = true }
-        ) {
-            Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Mas opciones")
-        }
+                IconButton(
+                    onClick = { dropdownExpanded.value = true }
+                ) {
+                    Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Mas opciones")
+                }
 
 
-        DropdownMenu(
-            expanded = dropdownExpanded.value,
-            onDismissRequest = { dropdownExpanded.value = false }) {
+                DropdownMenu(
+                    expanded = dropdownExpanded.value,
+                    onDismissRequest = { dropdownExpanded.value = false }) {
 
-            DropdownMenuItem(text = {
-                Text(text = "Nuevo directorio")
-            }, leadingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.folder_plus_outline),
-                    contentDescription = "Nuevo directorio"
-                )
-            }, onClick = {
-                dropdownExpanded.value = false
-                onNewDir()
+                    DropdownMenuItem(text = {
+                        Text(text = "Nuevo directorio")
+                    }, leadingIcon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.folder_plus_outline),
+                            contentDescription = "Nuevo directorio"
+                        )
+                    }, onClick = {
+                        dropdownExpanded.value = false
+                        onNewDir()
+                    })
+
+                }
             })
-
-        }
-    })
+    }
 }
 
 @Composable
@@ -157,8 +177,6 @@ fun DirScreenContent(
     onDirClicked: (Long) -> Unit = {},
     onSwapped: (idxA: Int, idxB: Int) -> Unit
 ) {
-
-    val scroll = rememberScrollState()
 
     if (items.value.isEmpty()) {
         Column(modifier = modifier) {
@@ -191,17 +209,14 @@ fun DirScreenContent(
             }
         }
     } else {
-        Box(modifier = modifier) {
-            NoteChoose(
-                items = items,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .scrollable(state = scroll, Orientation.Vertical),
-                onNoteClicked = onNoteClicked,
-                onDirClicked = onDirClicked,
-                onSwapped = onSwapped
-            )
-        }
+        NoteChoose(
+            items = items,
+            modifier = modifier
+                .fillMaxSize(),
+            onNoteClicked = onNoteClicked,
+            onDirClicked = onDirClicked,
+            onSwapped = onSwapped,
+        )
     }
 }
 

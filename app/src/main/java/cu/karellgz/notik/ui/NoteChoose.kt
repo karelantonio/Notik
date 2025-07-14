@@ -33,6 +33,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -127,9 +130,9 @@ fun NoteChoose(
 
     val state = remember(key1 = items) { LazyListState() }
 
-    val dragged = remember(key1 = items) { mutableStateOf(-1) }
+    val dragged = remember(key1 = items) { mutableIntStateOf(-1) }
 
-    val delta = remember(key1 = items) { mutableStateOf(0f) }
+    val delta = remember(key1 = items) { mutableFloatStateOf(0f) }
 
     ReorderableLazyColumn(
         list = items,
@@ -138,7 +141,7 @@ fun NoteChoose(
         draggedItem = dragged,
         modifier = modifier,
         onMoveTo = { idxA, idxB, itemA, itemB ->
-            println("onMoveTo: $idxA $idxB $itemA $itemB")
+            //println("onMoveTo: $idxA $idxB $itemA $itemB")
 
             if (abs(idxA - idxB) > 1) {
                 return@ReorderableLazyColumn false
