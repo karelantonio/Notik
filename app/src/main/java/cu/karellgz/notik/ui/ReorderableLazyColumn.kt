@@ -30,14 +30,33 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import cu.karellgz.notik.viewmodel.DirItem
 import java.util.Collections
+import kotlin.math.abs
+
+
+data class ReorderableLazyColumnState(
+    val stateList: LazyListState,
+    val draggedItem: MutableIntState,
+    val delta: MutableFloatState,
+    val totalDelta: MutableFloatState
+)
+
+@Composable
+fun rememberReorderableLazyColumnState(key: Any = Unit): ReorderableLazyColumnState {
+    return remember {
+        ReorderableLazyColumnState(
+            stateList = LazyListState(),
+            draggedItem = mutableIntStateOf(-1),
+            delta = mutableFloatStateOf(0f),
+            totalDelta = mutableFloatStateOf(0f)
+        )
+    }
+}
 
 @Composable
 fun <T> ReorderableLazyColumn(
     list: State<List<T>>,
     modifier: Modifier = Modifier,
-    stateList: LazyListState = rememberLazyListState(),
-    draggedItem: MutableIntState = remember { mutableIntStateOf(-1) },
-    delta: MutableFloatState = remember { mutableFloatStateOf(0f) },
+    state: ReorderableLazyColumnState = rememberReorderableLazyColumnState(),
     onMoveTo: (Int, Int, T, T) -> Boolean,
     content: @Composable (T, Modifier) -> Unit
 ) {
@@ -45,35 +64,44 @@ fun <T> ReorderableLazyColumn(
     // Source: artemsi93@medium.com
     LazyColumn(modifier = modifier.pointerInput(key1 = list) {
         detectDragGesturesAfterLongPress(onDragStart = { offset ->
-            val idx = stateList.layoutInfo.visibleItemsInfo.asIterable()
+            val idx = state.stateList.layoutInfo.visibleItemsInfo.asIterable()
                 .firstOrNull { item -> offset.y.toInt() in item.offset..(item.offset + item.size) }?.index
             if (idx == null) {
                 // No item?
                 return@detectDragGesturesAfterLongPress
             }
-            draggedItem.intValue = idx
+            state.draggedItem.intValue = idx
         }, onDragEnd = {
             // Done
-            draggedItem.intValue = -1
-            delta.floatValue = 0f
+
+            //if (state.totalDelta.floatValue < 5) {
+            //    val idx = state.draggedItem.intValue
+            //    onLongClick(idx, list.value[idx])
+            //}
+
+            state.draggedItem.intValue = -1
+            state.delta.floatValue = 0f
+            state.totalDelta.floatValue = 0f
         }, onDrag = { pInput, amt ->
             pInput.consume()
-            delta.floatValue += amt.y
+            state.delta.floatValue += amt.y
+            state.totalDelta.floatValue += abs(amt.y)
 
-            if (draggedItem.intValue < 0) return@detectDragGesturesAfterLongPress
+            if (state.draggedItem.intValue < 0) return@detectDragGesturesAfterLongPress
 
-            val focusedItem = stateList.layoutInfo.visibleItemsInfo.firstOrNull { it.index == draggedItem.intValue }
-                ?: return@detectDragGesturesAfterLongPress
-            val mid = focusedItem.offset + delta.floatValue + focusedItem.size / 2
+            val focusedItem =
+                state.stateList.layoutInfo.visibleItemsInfo.firstOrNull { it.index == state.draggedItem.intValue }
+                    ?: return@detectDragGesturesAfterLongPress
+            val mid = focusedItem.offset + state.delta.floatValue + focusedItem.size / 2
 
-            for (other in stateList.layoutInfo.visibleItemsInfo) {
+            for (other in state.stateList.layoutInfo.visibleItemsInfo) {
                 // Emulate items swapped
                 if (mid.toInt() in other.offset..(other.offset + other.size)) {
-                    if (other.index == draggedItem.intValue) {
+                    if (other.index == state.draggedItem.intValue) {
                         break
                     }
 
-                    val D = focusedItem.offset + delta.floatValue
+                    val D = focusedItem.offset + state.delta.floatValue
                     // Check is left or right
                     if (focusedItem.offset <= other.offset) {
                         // Focused element is left
@@ -81,14 +109,15 @@ fun <T> ReorderableLazyColumn(
 
                         if (mid > rbound) {
                             if (onMoveTo(
-                                    draggedItem.intValue,
+                                    state.draggedItem.intValue,
                                     other.index,
-                                    list.value[draggedItem.intValue],
+                                    list.value[state.draggedItem.intValue],
                                     list.value[other.index]
                                 )
                             ) {
-                                delta.floatValue = D - other.offset - other.size + focusedItem.size
-                                draggedItem.intValue = other.index
+                                state.delta.floatValue =
+                                    D - other.offset - other.size + focusedItem.size
+                                state.draggedItem.intValue = other.index
                             }
                             return@detectDragGesturesAfterLongPress
                         }
@@ -98,14 +127,14 @@ fun <T> ReorderableLazyColumn(
 
                         if (mid < lbound) {
                             if (onMoveTo(
-                                    draggedItem.intValue,
+                                    state.draggedItem.intValue,
                                     other.index,
-                                    list.value[draggedItem.intValue],
+                                    list.value[state.draggedItem.intValue],
                                     list.value[other.index]
                                 )
                             ) {
-                                delta.floatValue = D - other.offset
-                                draggedItem.intValue = other.index
+                                state.delta.floatValue = D - other.offset
+                                state.draggedItem.intValue = other.index
                             }
                             return@detectDragGesturesAfterLongPress
                         }
@@ -114,10 +143,11 @@ fun <T> ReorderableLazyColumn(
             }
 
         }, onDragCancel = {
-            draggedItem.intValue = -1
-            delta.floatValue = 0f
+            state.draggedItem.intValue = -1
+            state.delta.floatValue = 0f
+            state.totalDelta.floatValue = 0f
         })
-    }, state = stateList) {
+    }, state = state.stateList) {
         itemsIndexed(list.value, key = { idx, value ->
             when (value) {
                 is DirItem.Note -> value.id * 2
@@ -126,10 +156,10 @@ fun <T> ReorderableLazyColumn(
             }
         }) { idx, item ->
 
-            val mod = if (idx == draggedItem.intValue) {
+            val mod = if (idx == state.draggedItem.intValue) {
                 Modifier
                     .zIndex(1f)
-                    .graphicsLayer(translationY = delta.floatValue)
+                    .graphicsLayer(translationY = state.delta.floatValue)
             } else {
                 Modifier
             }

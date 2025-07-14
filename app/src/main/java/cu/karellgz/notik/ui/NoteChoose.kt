@@ -125,20 +125,13 @@ fun NoteChoose(
     modifier: Modifier = Modifier,
     onNoteClicked: (Long) -> Unit = {},
     onDirClicked: (Long) -> Unit = {},
+    onLongClicked: (DirItem) -> Unit = {},
     onSwapped: (idxA: Int, idxB: Int) -> Unit // Mandatory handle the case
 ) {
 
-    val state = remember(key1 = items) { LazyListState() }
-
-    val dragged = remember(key1 = items) { mutableIntStateOf(-1) }
-
-    val delta = remember(key1 = items) { mutableFloatStateOf(0f) }
-
     ReorderableLazyColumn(
         list = items,
-        stateList = state,
-        delta = delta,
-        draggedItem = dragged,
+        state = rememberReorderableLazyColumnState(),
         modifier = modifier,
         onMoveTo = { idxA, idxB, itemA, itemB ->
             //println("onMoveTo: $idxA $idxB $itemA $itemB")
