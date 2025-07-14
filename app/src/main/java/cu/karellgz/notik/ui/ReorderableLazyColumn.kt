@@ -56,7 +56,8 @@ fun <T> ReorderableLazyColumn(
 
             if (draggedItem.value < 0) return@detectDragGesturesAfterLongPress
 
-            val focusedItem = stateList.layoutInfo.visibleItemsInfo[draggedItem.value]
+            val focusedItem = stateList.layoutInfo.visibleItemsInfo.firstOrNull { it.index == draggedItem.value }
+                ?: return@detectDragGesturesAfterLongPress
             val mid = focusedItem.offset + delta.value + focusedItem.size / 2
 
             for (other in stateList.layoutInfo.visibleItemsInfo) {
