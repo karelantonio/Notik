@@ -244,7 +244,10 @@ fun FileItem(
 
     val scale = animateFloatAsState(
         targetValue = if (isPressed.value) 0.95f else 1.0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
         label = "scaleTheCard"
     )
 
@@ -252,7 +255,11 @@ fun FileItem(
         modifier = modifier
             .padding(16.dp, 16.dp, 16.dp, 0.dp)
             .scale(scale.value)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            ),
     ) {
         Surface(
             shadowElevation = 8.dp,
