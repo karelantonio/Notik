@@ -1,6 +1,16 @@
 package cu.karellgz.notik.ui
 
 import android.content.res.Configuration
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,11 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,13 +31,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
@@ -43,9 +49,7 @@ import cu.karellgz.notik.R
 import cu.karellgz.notik.utils.DarkCardColors
 import cu.karellgz.notik.utils.LightCardColors
 import cu.karellgz.notik.viewmodel.DirItem
-import java.text.DateFormat
-import java.time.LocalDate
-import java.time.ZoneId
+import java.util.Calendar
 import java.util.Collections
 import java.util.Date
 import kotlin.math.abs
@@ -99,7 +103,6 @@ fun PreviewDarkNoteChoose() {
             )
         )
     }
-
     AppTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             NoteChoose(
@@ -153,6 +156,7 @@ fun NoteChoose(
         when (item) {
             is DirItem.Note -> {
                 FileItem(
+                    seq = item.seq,
                     title = item.name,
                     color = item.color,
                     content = item.content,
@@ -179,6 +183,7 @@ fun FileItemPreview() {
     AppTheme {
         Column(modifier = Modifier.fillMaxSize()) {
             FileItem(
+                seq = 0,
                 title = "Waos",
                 content = "I would like to interject for a second",
                 color = 0,
@@ -187,6 +192,7 @@ fun FileItemPreview() {
                 modifier = Modifier.fillMaxWidth()
             )
             FileItem(
+                seq = 1,
                 title = "XD",
                 color = 1,
                 content = "What youre referring to as Linus, is in fact, GNU/Linux\nor as i have recenlty started calling it: GNU+Linux",
@@ -195,6 +201,7 @@ fun FileItemPreview() {
                 modifier = Modifier.fillMaxWidth()
             )
             FileItem(
+                seq = 2,
                 title = "Naranja",
                 content = "",
                 color = 2,
@@ -206,9 +213,10 @@ fun FileItemPreview() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun FileItem(
+    seq: Long,
     title: String,
     content: String,
     upd: Date,
@@ -216,10 +224,37 @@ fun FileItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(modifier = modifier.padding(16.dp, 16.dp, 16.dp, 0.dp), onClick = onClick) {
+
+    val interactionSource = remember {
+        MutableInteractionSource()
+    }
+    val isPressed = remember { mutableStateOf(false) }
+
+    LaunchedEffect(key1 = Unit) {
+        interactionSource.interactions.collect {
+            when (it) {
+                is PressInteraction.Press -> isPressed.value = true
+                is PressInteraction.Cancel, is PressInteraction.Release -> isPressed.value = false
+            }
+        }
+    }
+
+    val scale = animateFloatAsState(
+        targetValue = if (isPressed.value) 0.95f else 1.0f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+        label = "scaleTheCard"
+    )
+
+    Card(
+        modifier = modifier
+            .padding(16.dp, 16.dp, 16.dp, 0.dp)
+            .scale(scale.value)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
+    ) {
         Surface(
             shadowElevation = 8.dp,
-            color = if (isSystemInDarkTheme()) DarkCardColors[color.toInt()] else LightCardColors[color.toInt()]
+            color = if (isSystemInDarkTheme()) DarkCardColors[color.toInt()] else LightCardColors[color.toInt()],
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
                 modifier = Modifier
@@ -252,11 +287,23 @@ fun FileItem(
                     Spacer(modifier = Modifier.height(4.dp))
                 }
 
-                val inst = upd.toInstant()
-                val local = inst.atZone(ZoneId.systemDefault())
+
+                val dt = remember(key1 = upd) {
+
+                    val cal = Calendar.getInstance()
+                    cal.time = upd
+                    val day = cal.get(Calendar.DAY_OF_MONTH)
+                    val month = cal.get(Calendar.MONTH) + 1
+                    val year = cal.get(Calendar.YEAR)
+
+                    val min = cal.get(Calendar.MINUTE)
+                    val hour = cal.get(Calendar.HOUR)
+
+                    return@remember "$hour:$min de $day/$month/$year"
+                }
 
                 Text(
-                    text = "${local.dayOfMonth}/${local.monthValue}/${local.year}",
+                    text = dt,
                     style = MaterialTheme.typography.labelSmall,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1,
