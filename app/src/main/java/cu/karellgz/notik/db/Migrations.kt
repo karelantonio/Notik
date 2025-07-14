@@ -17,7 +17,8 @@ fun migration_v1(db: SQLiteDatabase) {
         ${Contract.Tree.PARENT} INTEGER,
         ${Contract.Tree.NAME} TEXT,
         ${Contract.Tree.DATE} INTEGER,
-        ${Contract.Tree.LAST_UPDATE} INTEGER
+        ${Contract.Tree.LAST_UPDATE} INTEGER,
+        ${Contract.Tree.SEQ} INTEGER
     )"""
     )
     db.execSQL(
@@ -28,7 +29,8 @@ fun migration_v1(db: SQLiteDatabase) {
         ${Contract.Note.CONTENT} TEXT,
         ${Contract.Note.DATE} INTEGER,
         ${Contract.Note.LAST_UPDATE} INTEGER,
-        ${Contract.Note.COLOR} INTEGER
+        ${Contract.Note.COLOR} INTEGER,
+        ${Contract.Note.SEQ} INTEGER
     )""".trimMargin()
     )
 
@@ -39,7 +41,8 @@ fun migration_v1(db: SQLiteDatabase) {
         ${Contract.Tree.PARENT},
         ${Contract.Tree.NAME},
         ${Contract.Tree.DATE},
-        ${Contract.Tree.LAST_UPDATE}
-    ) VALUES (0, 0, '/', strftime('%s', 'now'), strftime('%s', 'now'))"""
+        ${Contract.Tree.LAST_UPDATE},
+        ${Contract.Tree.SEQ}
+    ) VALUES (0, 0, '/', strftime('%s', 'now'), strftime('%s', 'now'), 0)"""
     )
 }

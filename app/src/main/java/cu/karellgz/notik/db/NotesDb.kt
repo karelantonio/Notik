@@ -187,7 +187,7 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         val db = readableDatabase
 
         val curs = db.rawQuery(
-            "SELECT * FROM ${Contract.Tree.TABLENAME} WHERE ${Contract.Tree.PARENT}=$parent AND ${Contract.Tree.ID}!=0",
+            "SELECT * FROM ${Contract.Tree.TABLENAME} WHERE ${Contract.Tree.PARENT}=$parent AND ${Contract.Tree.ID}!=0 ORDER BY -${Contract.Tree.SEQ}",
             emptyArray()
         )
         val res = mutableListOf<DirEntry>()
@@ -211,7 +211,7 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         val db = readableDatabase
 
         val curs = db.rawQuery(
-            "SELECT * FROM ${Contract.Note.TABLENAME} WHERE ${Contract.Note.PARENT_DIR}=$parent",
+            "SELECT * FROM ${Contract.Note.TABLENAME} WHERE ${Contract.Note.PARENT_DIR}=$parent ORDER BY -${Contract.Note.SEQ}",
             emptyArray()
         )
         val res = mutableListOf<NoteEntry>()
@@ -239,6 +239,9 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         values.put(Contract.Tree.DATE, Date().time)
         values.put(Contract.Tree.LAST_UPDATE, Date().time)
         val newId = db.insert(Contract.Tree.TABLENAME, null, values)
+        val cv = ContentValues()
+        cv.put(Contract.Tree.SEQ, newId)
+        db.update(Contract.Tree.TABLENAME, cv, "id=$newId", emptyArray())
         db.close()
         return newId;
     }
@@ -256,6 +259,9 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         values.put(Contract.Note.LAST_UPDATE, Date().time)
         values.put(Contract.Note.COLOR, color)
         val newId = db.insert(Contract.Note.TABLENAME, null, values)
+        val cv = ContentValues()
+        cv.put(Contract.Note.SEQ, newId)
+        db.update(Contract.Note.TABLENAME, cv, "id=$newId", emptyArray())
         db.close()
         return newId
     }
@@ -266,6 +272,28 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
     fun removeNote(note: Long) {
         val db = writableDatabase
         db.delete(Contract.Note.TABLENAME, "id=$note", emptyArray())
+        db.close()
+    }
+
+    /**
+     * Update the SEQ number in that dir
+     */
+    fun updateDirSeq(dirId: Long, seq: Long) {
+        val db = writableDatabase
+        val cv = ContentValues()
+        cv.put(Contract.Tree.SEQ, seq)
+        db.update(Contract.Tree.TABLENAME, cv, "id=$dirId", emptyArray())
+        db.close()
+    }
+
+    /**
+     * Update the SEQ number in that note
+     */
+    fun updateNoteSeq(noteId: Long, seq: Long) {
+        val db = writableDatabase
+        val cv = ContentValues()
+        cv.put(Contract.Note.SEQ, seq)
+        db.update(Contract.Note.TABLENAME, cv, "id=$noteId", emptyArray())
         db.close()
     }
 }
@@ -281,6 +309,8 @@ internal sealed class Contract {
         const val NAME = "name"
         const val DATE = "creation_date"
         const val LAST_UPDATE = "update_date"
+        // Used for ordering purposes
+        const val SEQ = "seq"
     }
 
     object Note {
@@ -292,6 +322,8 @@ internal sealed class Contract {
         const val DATE = "creation_date"
         const val LAST_UPDATE = "update_date"
         const val COLOR = "color"
+        // Used for ordering purposes
+        const val SEQ = "seq"
     }
 }
 

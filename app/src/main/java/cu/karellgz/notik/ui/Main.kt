@@ -116,6 +116,10 @@ fun Main(vm: MainVM = viewModel()) {
                     val parent = it.arguments?.getLong("parent") ?: 0
                     NewDirScreen(parent, ctl = ctl, modifier = Modifier.fillMaxSize(), vm = vm)
                 }
+
+                dialog("noteoptions/{noteid}") {
+
+                }
             }
         }
     }
