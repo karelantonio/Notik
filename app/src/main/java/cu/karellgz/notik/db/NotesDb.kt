@@ -189,7 +189,7 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         val db = readableDatabase
 
         val curs = db.rawQuery(
-            "SELECT * FROM ${Contract.Tree.TABLENAME} WHERE ${Contract.Tree.PARENT}=$parent AND ${Contract.Tree.ID}!=0 ORDER BY ${Contract.Tree.SEQ}",
+            "SELECT * FROM ${Contract.Tree.TABLENAME} WHERE ${Contract.Tree.PARENT}=$parent AND ${Contract.Tree.ID}!=0 ORDER BY -${Contract.Tree.SEQ}",
             emptyArray()
         )
         val res = mutableListOf<DirEntry>()
@@ -213,7 +213,7 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         val db = readableDatabase
 
         val curs = db.rawQuery(
-            "SELECT * FROM ${Contract.Note.TABLENAME} WHERE ${Contract.Note.PARENT_DIR}=$parent ORDER BY ${Contract.Note.SEQ}",
+            "SELECT * FROM ${Contract.Note.TABLENAME} WHERE ${Contract.Note.PARENT_DIR}=$parent ORDER BY -${Contract.Note.SEQ}",
             emptyArray()
         )
         val res = mutableListOf<NoteEntry>()
