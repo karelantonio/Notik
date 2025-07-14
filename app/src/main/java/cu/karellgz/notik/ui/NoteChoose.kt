@@ -34,10 +34,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -52,6 +54,8 @@ import cu.karellgz.notik.R
 import cu.karellgz.notik.utils.DarkCardColors
 import cu.karellgz.notik.utils.LightCardColors
 import cu.karellgz.notik.viewmodel.DirItem
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Collections
 import java.util.Date
@@ -125,7 +129,7 @@ fun NoteChoose(
     modifier: Modifier = Modifier,
     onNoteClicked: (Long) -> Unit = {},
     onDirClicked: (Long) -> Unit = {},
-    onLongClicked: (DirItem) -> Unit = {},
+    onLongClick: (DirItem) -> Unit = {},
     onSwapped: (idxA: Int, idxB: Int) -> Unit // Mandatory handle the case
 ) {
 
@@ -158,7 +162,10 @@ fun NoteChoose(
                     content = item.content,
                     upd = item.updDate,
                     onClick = { onNoteClicked(item.id) },
-                    modifier = mod.fillMaxWidth()
+                    modifier = mod.fillMaxWidth(),
+                    onLongClick = {
+                        onLongClick(item)
+                    }
                 )
             }
 
@@ -166,7 +173,10 @@ fun NoteChoose(
                 DirItem(
                     title = item.name,
                     onClick = { onDirClicked(item.id) },
-                    modifier = mod.fillMaxWidth()
+                    modifier = mod.fillMaxWidth(),
+                    onLongClick = {
+                        onLongClick(item)
+                    }
                 )
             }
         }
@@ -217,6 +227,7 @@ fun FileItem(
     content: String,
     upd: Date,
     color: Long,
+    onLongClick: () -> Unit = {},
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -225,11 +236,22 @@ fun FileItem(
         MutableInteractionSource()
     }
     val isPressed = remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(key1 = Unit) {
         interactionSource.interactions.collect {
             when (it) {
-                is PressInteraction.Press -> isPressed.value = true
+                is PressInteraction.Press -> {
+                    isPressed.value = true
+                    scope.launch {
+                        delay(800)
+                        if (isPressed.value) {
+                            // On Long Clicked
+                            onLongClick()
+                        }
+                    }
+                }
+
                 is PressInteraction.Cancel, is PressInteraction.Release -> isPressed.value = false
             }
         }
@@ -330,8 +352,36 @@ fun DirItemPreview() {
 }
 
 @Composable
-fun DirItem(title: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    TextButton(modifier = modifier, onClick = onClick, shape = RectangleShape) {
+fun DirItem(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, onLongClick: () -> Unit = {}) {
+
+    val interactionSource = remember {
+        MutableInteractionSource()
+    }
+    val isPressed = remember {
+        mutableStateOf(false)
+    }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(key1 = Unit) {
+        interactionSource.interactions.collect {
+            when(it) {
+                is PressInteraction.Press -> {
+                    isPressed.value = true
+                    scope.launch {
+                       delay(800)
+                        if(isPressed.value){
+                            onLongClick()
+                        }
+                    }
+                }
+                is PressInteraction.Release, is PressInteraction.Cancel -> {
+                    isPressed.value = false
+                }
+            }
+        }
+    }
+
+    TextButton(modifier = modifier, interactionSource = interactionSource, onClick = onClick, shape = RectangleShape) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
