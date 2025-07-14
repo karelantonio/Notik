@@ -80,7 +80,7 @@ fun Main(vm: MainVM = viewModel()) {
                     DirScreen(
                         dirId = dirId,
                         dir = dirname,
-                        items = items.value,
+                        items = items,
                         modifier = Modifier.fillMaxSize(),
                         ctl = ctl,
                         vm = vm,

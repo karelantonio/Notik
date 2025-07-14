@@ -11,6 +11,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,7 +26,7 @@ import java.util.Collections
 
 @Composable
 fun <T> ReorderableLazyColumn(
-    list: List<T>,
+    list: State<List<T>>,
     modifier: Modifier = Modifier,
     stateList: LazyListState = rememberLazyListState(),
     draggedItem: MutableState<Int> = remember { mutableStateOf(-1) },
@@ -74,8 +75,8 @@ fun <T> ReorderableLazyColumn(
                             if (onMoveTo(
                                     draggedItem.value,
                                     other.index,
-                                    list[draggedItem.value],
-                                    list[other.index]
+                                    list.value[draggedItem.value],
+                                    list.value[other.index]
                                 )
                             ) {
                                 delta.value = D - other.offset - other.size + focusedItem.size
@@ -91,8 +92,8 @@ fun <T> ReorderableLazyColumn(
                             if (onMoveTo(
                                     draggedItem.value,
                                     other.index,
-                                    list[draggedItem.value],
-                                    list[other.index]
+                                    list.value[draggedItem.value],
+                                    list.value[other.index]
                                 )
                             ) {
                                 delta.value = D - other.offset
@@ -109,7 +110,7 @@ fun <T> ReorderableLazyColumn(
             delta.value = 0f
         })
     }, state = stateList) {
-        itemsIndexed(list, key = { idx, value ->
+        itemsIndexed(list.value, key = { idx, value ->
             when (value) {
                 is DirItem.Note -> value.id * 2
                 is DirItem.Dir -> value.id * 2 + 1
@@ -134,7 +135,7 @@ fun <T> ReorderableLazyColumn(
 @Composable
 fun PreviewReorderableLazyColumn() {
 
-    val list = remember { mutableListOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13) }
+    val list = remember { mutableStateOf(mutableListOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)) }
 
     ReorderableLazyColumn(list = list, onMoveTo = { from, to, _, _ ->
         //Collections.swap(list, from, to)

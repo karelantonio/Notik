@@ -36,6 +36,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -62,7 +63,7 @@ import java.util.Date
 fun DirScreen(
     dir: String,
     dirId: Long,
-    items: List<DirItem>,
+    items: State<List<DirItem>>,
     modifier: Modifier = Modifier,
     ctl: NavHostController = rememberNavController(),
     vm: MainVM? = null,
@@ -150,7 +151,7 @@ fun DirScreenBar(
 
 @Composable
 fun DirScreenContent(
-    items: List<DirItem>,
+    items: State<List<DirItem>>,
     modifier: Modifier = Modifier,
     onNoteClicked: (Long) -> Unit = {},
     onDirClicked: (Long) -> Unit = {},
@@ -159,7 +160,7 @@ fun DirScreenContent(
 
     val scroll = rememberScrollState()
 
-    if (items.isEmpty()) {
+    if (items.value.isEmpty()) {
         Column(modifier = modifier) {
 
             Box(
@@ -207,13 +208,13 @@ fun DirScreenContent(
 @Preview
 @Composable
 fun EmptyMainDir() {
-    DirScreen(dir = "/", dirId = 0, items = emptyList()) { _, _ -> }
+    DirScreen(dir = "/", dirId = 0, items = remember { mutableStateOf(emptyList()) }) { _, _ -> }
 }
 
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_UNDEFINED)
 @Composable
 fun EmptyDarkMainDir() {
-    DirScreen(dir = "/", dirId = 0, items = emptyList()) { _, _ -> }
+    DirScreen(dir = "/", dirId = 0, items = remember { mutableStateOf(emptyList()) }) { _, _ -> }
 }
 
 @Preview
@@ -222,7 +223,7 @@ fun OnlyOnePreview() {
     DirScreen(
         dir = "/",
         dirId = 0,
-        items = listOf(DirItem.Dir(name = "candela", id = 1, seq = 0))
+        items = remember { mutableStateOf(listOf(DirItem.Dir(name = "candela", id = 1, seq = 0))) }
     ) { _, _ -> }
 }
 
@@ -231,32 +232,36 @@ fun OnlyOnePreview() {
 fun ManyPreview() {
 
     val items = remember {
-        mutableListOf(
-            DirItem.Dir(name = "candela", id = 1, seq = 0),
-            DirItem.Dir(name = "waos", id = 1, seq = 1),
-            DirItem.Dir(name = "elDiavlo", id = 1, seq = 1),
-            DirItem.Note(
-                name = "yijau",
-                id = 1,
-                color = 0,
-                updDate = Date(),
-                content = "example candela",
-                seq = 3
-            ),
-            DirItem.Note(
-                name = "yijau segudna patre",
-                id = 1,
-                color = 3,
-                updDate = Date(),
-                content = "",
-                seq = 4
-            ),
+        mutableStateOf(
+            mutableListOf(
+                DirItem.Dir(name = "candela", id = 1, seq = 0),
+                DirItem.Dir(name = "waos", id = 1, seq = 1),
+                DirItem.Dir(name = "elDiavlo", id = 1, seq = 1),
+                DirItem.Note(
+                    name = "yijau",
+                    id = 1,
+                    color = 0,
+                    updDate = Date(),
+                    content = "example candela",
+                    seq = 3
+                ),
+                DirItem.Note(
+                    name = "yijau segudna patre",
+                    id = 1,
+                    color = 3,
+                    updDate = Date(),
+                    content = "",
+                    seq = 4
+                ),
+            )
         )
     }
 
     DirScreen(
         dir = "/", dirId = 0, items = items
     ) { idxA, idxB ->
-        Collections.swap(items, idxA, idxB)
+        val ref = items.value
+        Collections.swap(ref, idxA, idxB)
+        items.value = ref
     }
 }

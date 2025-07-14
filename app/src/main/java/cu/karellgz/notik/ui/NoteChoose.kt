@@ -25,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,11 +54,13 @@ import kotlin.math.abs
 @Composable
 fun PreviewNoteChoose() {
     val items = remember {
-        mutableListOf(
-            DirItem.Dir("Important", 1, 1),
-            DirItem.Dir("My stuff", 2, 2),
-            DirItem.Note("My First", 0, 3, Date(), "1no", 4),
-            DirItem.Note("NoteScreen", 1, 2, Date(), "do2", 5)
+        mutableStateOf(
+            mutableListOf(
+                DirItem.Dir("Important", 1, 1),
+                DirItem.Dir("My stuff", 2, 2),
+                DirItem.Note("My First", 0, 3, Date(), "1no", 4),
+                DirItem.Note("NoteScreen", 1, 2, Date(), "do2", 5)
+            )
         )
     }
     AppTheme {
@@ -65,7 +68,9 @@ fun PreviewNoteChoose() {
             NoteChoose(
                 items = items,
             ) { idxA, idxB ->
-                Collections.swap(items, idxA, idxB)
+                val ref = items.value
+                Collections.swap(ref, idxA, idxB)
+                items.value = ref
             }
         }
     }
@@ -79,16 +84,18 @@ fun PreviewNoteChoose() {
 @Composable
 fun PreviewDarkNoteChoose() {
     val items = remember {
-        mutableListOf(
-            DirItem.Dir("Important", 1, 90),
-            DirItem.Dir("My stuff", 2, 1),
-            DirItem.Note("My First", 0, 0, Date(), content = "", 32),
-            DirItem.Note(
-                "NoteScreen",
-                1,
-                2,
-                Date(),
-                content = "Candela contenido asdasdasd", 12
+        mutableStateOf(
+            mutableListOf(
+                DirItem.Dir("Important", 1, 90),
+                DirItem.Dir("My stuff", 2, 1),
+                DirItem.Note("My First", 0, 0, Date(), content = "", 32),
+                DirItem.Note(
+                    "NoteScreen",
+                    1,
+                    2,
+                    Date(),
+                    content = "Candela contenido asdasdasd", 12
+                )
             )
         )
     }
@@ -98,7 +105,9 @@ fun PreviewDarkNoteChoose() {
             NoteChoose(
                 items = items,
             ) { idxA, idxB ->
-                Collections.swap(items, idxA, idxB)
+                val ref = items.value
+                Collections.swap(ref, idxA, idxB)
+                items.value = ref
             }
         }
     }
@@ -106,7 +115,7 @@ fun PreviewDarkNoteChoose() {
 
 @Composable
 fun NoteChoose(
-    items: List<DirItem>,
+    items: State<List<DirItem>>,
     modifier: Modifier = Modifier,
     onNoteClicked: (Long) -> Unit = {},
     onDirClicked: (Long) -> Unit = {},
@@ -128,7 +137,7 @@ fun NoteChoose(
         onMoveTo = { idxA, idxB, itemA, itemB ->
             println("onMoveTo: $idxA $idxB $itemA $itemB")
 
-            if(abs(idxA-idxB)>1){
+            if (abs(idxA - idxB) > 1) {
                 return@ReorderableLazyColumn false
             }
             if (itemA is DirItem.Dir && itemB is DirItem.Dir) {
