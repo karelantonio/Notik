@@ -93,6 +93,11 @@ class MainVM(app: Application) : AndroidViewModel(app) {
         db.updateNoteName(noteId, new)
         triggerRevalidation()
     }
+
+    fun deleteNote(noteId: Long) {
+        db.removeNote(noteId)
+        triggerRevalidation()
+    }
 }
 
 sealed class DirItem {

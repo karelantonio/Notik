@@ -81,7 +81,7 @@ fun MainNoteOptions(
                 }
             )
             DropdownMenuItem(
-                onClick = { },
+                onClick = { ctl.popBackStack(); ctl.navigate("delete/$noteId") },
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = {
                     Icon(

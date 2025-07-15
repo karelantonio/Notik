@@ -22,6 +22,7 @@ import androidx.navigation.navArgument
 import cu.karellgz.notik.NoteActivity
 import cu.karellgz.notik.ui.AppTheme
 import cu.karellgz.notik.ui.common.DialogChooseColor
+import cu.karellgz.notik.ui.common.DialogDeleteNote
 import cu.karellgz.notik.ui.common.DialogRename
 import cu.karellgz.notik.utils.LightCardColors
 import cu.karellgz.notik.viewmodel.DirItem
@@ -192,6 +193,23 @@ fun Main(vm: MainVM = viewModel()) {
                         onAbortRequest = {
                             ctl.popBackStack()
                         }
+                    )
+                }
+
+                dialog(
+                    "delete/{noteId}",
+                    arguments = listOf(navArgument("noteId") { type = NavType.LongType })
+                ) {
+                    val noteId = it.arguments?.getLong("noteId") ?: 0
+                    val name = remember { vm.noteName(noteId)?:"" }
+
+                    DialogDeleteNote(
+                        name = name,
+                        onApproved = {
+                            vm.deleteNote(noteId)
+                            ctl.popBackStack()
+                        },
+                        onRejected = { ctl.popBackStack() }
                     )
                 }
             }
