@@ -35,19 +35,26 @@ fun MainNoteOptions(
 ) {
     val launcher =
         rememberLauncherForActivityResult(contract = ActivityResultContracts.StartActivityForResult()) { result ->
-            if(result.resultCode == Activity.RESULT_OK){
-                val dirId = result.data?.getLongExtra("dirId", 0)?:0
-                if(dirId != null){
+            if (result.resultCode == Activity.RESULT_OK) {
+                val dirId = result.data?.getLongExtra("dirId", 0) ?: 0
+                if (dirId != null) {
                     vm?.notes?.parentDir?.update(noteId, dirId)
                 }
             }
+            ctl.popBackStack()
+        }
+    val shareLauncher =
+        rememberLauncherForActivityResult(contract = ActivityResultContracts.StartActivityForResult()) {
             ctl.popBackStack()
         }
 
     AppTheme {
         BasicDialog(onDismissRequest = { ctl.popBackStack() }) {
             DropdownMenuItem(
-                onClick = { ctl.popBackStack(); ctl.navigate("renameNote/$noteId") },
+                onClick = {
+                    ctl.popBackStack()
+                    ctl.navigate("renameNote/$noteId")
+                },
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = {
                     Icon(
@@ -73,7 +80,13 @@ fun MainNoteOptions(
                 }
             )
             DropdownMenuItem(
-                onClick = { },
+                onClick = {
+                    val intent = Intent(Intent.ACTION_SEND)
+                    intent.type = "text/markdown"
+                    intent.putExtra(Intent.EXTRA_TEXT, vm?.notes?.content?.lookup(noteId) ?: "")
+                    shareLauncher.launch(Intent.createChooser(intent, "Selecciona a quien enviar"))
+                    ctl.popBackStack()
+                },
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = {
                     Icon(
