@@ -1,18 +1,29 @@
 package cu.karellgz.notik.viewmodel
 
 import android.app.Application
+import android.database.sqlite.SQLiteDatabase
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
+import cu.karellgz.notik.App
 import cu.karellgz.notik.db.NoteEntry
 import cu.karellgz.notik.db.NotesDb
+import cu.karellgz.notik.db.NotesRepository
+import cu.karellgz.notik.db.TreeRepository
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import java.time.LocalDate
 import java.util.Date
 
 class NoteVM(app: Application) : AndroidViewModel(app) {
-    private val db = NotesDb(app)
+    val db = (app as App).db
+    val writableDb = (app as App).writableDatabase
     val updateIdx = mutableStateOf(0)
+    val notes = NotesRepository(writableDb) { _, _ ->
+        triggerRevalidation()
+    }
+    val tree = TreeRepository(writableDb) { _, _ ->
+        triggerRevalidation()
+    }
 
 
     fun triggerRevalidation() {
@@ -28,38 +39,6 @@ class NoteVM(app: Application) : AndroidViewModel(app) {
         return db.queryNote(id)?.content
     }
 
-    fun noteName(id: Long): String? {
-        return db.queryNoteName(id)
-    }
-
-    fun noteColor(id: Long): Long? {
-        return db.queryNoteColor(id)
-    }
-
-    fun updateNoteColor(id: Long, color: Long) {
-        db.updateNoteColor(id, color)
-    }
-
-    fun updateName(id: Long, new: String) {
-        db.updateNoteName(id, new)
-        triggerRevalidation()
-    }
-
-    fun updateContent(id: Long, content: String) {
-        // This should not trigger revalidation
-        db.updateNoteContent(id, content)
-    }
-
-    fun updateColor(id: Long, newColor: Long) {
-        db.updateColor(id, newColor)
-        triggerRevalidation()
-    }
-
-    fun updateTitle(id: Long, newTitle: String) {
-        db.updateTitle(id, newTitle)
-        triggerRevalidation()
-    }
-
     fun removeNote(id: Long) {
         db.removeNote(id)
         triggerRevalidation()
@@ -67,9 +46,10 @@ class NoteVM(app: Application) : AndroidViewModel(app) {
 
     fun convertToHtml(noteId: Long, dark: Boolean): String {
         // This is actually pretty fast, no need to over engineer it
-        val data = noteContent(noteId)?:""
-        val processed = data.replace("\\(", "<span class=\"math-inline\">").replace("\\)", "</span>")
-            .replace("\\[", "<span class=\"math-display\">").replace("\\]", "</span>")
+        val data = noteContent(noteId) ?: ""
+        val processed =
+            data.replace("\\(", "<span class=\"math-inline\">").replace("\\)", "</span>")
+                .replace("\\[", "<span class=\"math-display\">").replace("\\]", "</span>")
 
         val parser = Parser.builder().build()
         val doc = parser.parse(processed)

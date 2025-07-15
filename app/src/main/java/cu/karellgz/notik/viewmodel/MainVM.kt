@@ -2,16 +2,27 @@ package cu.karellgz.notik.viewmodel
 
 import android.app.Application
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
+import cu.karellgz.notik.App
 import cu.karellgz.notik.db.NotesDb
+import cu.karellgz.notik.db.NotesRepository
+import cu.karellgz.notik.db.TreeRepository
 import java.util.Date
 import kotlin.math.min
 
 class MainVM(app: Application) : AndroidViewModel(app) {
-    private val db = NotesDb(app)
+    val db = (app as App).db
+    val writableDb = (app as App).writableDatabase
     val updateIdx = mutableStateOf(0.toLong())
+    val notes = NotesRepository(writableDb) { _, _ ->
+        triggerRevalidation()
+    }
+    val dirs = TreeRepository(writableDb) { _, _ ->
+        triggerRevalidation()
+    }
 
     fun wrap_to_40_chars(s: String): String {
         val trimmed = s.trim()
@@ -62,41 +73,13 @@ class MainVM(app: Application) : AndroidViewModel(app) {
         return new
     }
 
-    /**
-     * Update the note seq ID, should not trigger anything
-     */
-    fun updateNoteSeq(noteId: Long, seq: Long) {
-        db.updateNoteSeq(noteId = noteId, seq = seq)
-    }
-
-    /**
-     * Update the dir seq ID, should not trigger anything
-     */
-    fun updateDirSeq(noteId: Long, seq: Long) {
-        db.updateNoteSeq(noteId = noteId, seq = seq)
-    }
-
-    fun noteColor(noteId: Long): Long? {
-        return db.queryNoteColor(noteId)
-    }
-
-    fun updateNoteColor(noteId: Long, color: Long) {
-        db.updateNoteColor(noteId, color)
-        triggerRevalidation()
-    }
-
-    fun noteName(noteId: Long): String? {
-        return db.queryNoteName(noteId)
-    }
-
-    fun updateNoteName(noteId: Long, new: String) {
-        db.updateNoteName(noteId, new)
-        triggerRevalidation()
-    }
-
     fun deleteNote(noteId: Long) {
         db.removeNote(noteId)
         triggerRevalidation()
+    }
+
+    override fun onCleared() {
+        writableDb.close()
     }
 }
 

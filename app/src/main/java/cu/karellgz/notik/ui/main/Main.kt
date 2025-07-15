@@ -114,15 +114,15 @@ fun Main(vm: MainVM = viewModel()) {
                             val itemB = ditems[idxB]
 
                             if (itemA is DirItem.Note && itemB is DirItem.Note) {
-                                vm.updateNoteSeq(itemA.id, itemB.seq)
-                                vm.updateNoteSeq(itemB.id, itemA.seq)
+                                vm.notes.seq.update(itemA.id, itemB.seq)
+                                vm.notes.seq.update(itemB.id, itemA.seq)
 
                                 val t = itemA.seq
                                 itemA.seq = itemB.seq
                                 itemB.seq = t
                             } else if (itemA is DirItem.Dir && itemB is DirItem.Dir) {
-                                vm.updateDirSeq(itemA.id, itemB.seq)
-                                vm.updateDirSeq(itemB.id, itemA.seq)
+                                vm.dirs.seq.update(itemA.id, itemB.seq)
+                                vm.dirs.seq.update(itemB.id, itemA.seq)
 
                                 val t = itemA.seq
                                 itemA.seq = itemB.seq
@@ -164,13 +164,13 @@ fun Main(vm: MainVM = viewModel()) {
                     arguments = listOf(navArgument("noteId") { type = NavType.LongType })
                 ) {
                     val noteId = it.arguments?.getLong("noteId") ?: 0
-                    val color = remember { vm.noteColor(noteId)?:0 }
+                    val color = remember { vm.notes.color.lookup(noteId)?:0 }
 
                     DialogChooseColor(
                         default = color,
                         onAbort = { ctl.popBackStack() },
                         onSelected = { new ->
-                            vm.updateNoteColor(noteId, new)
+                            vm.notes.color.update(noteId, new)
                             ctl.popBackStack()
                         }
                     )
@@ -181,13 +181,13 @@ fun Main(vm: MainVM = viewModel()) {
                     arguments = listOf(navArgument("noteId") { type = NavType.LongType })
                 ) {
                     val noteId = it.arguments?.getLong("noteId") ?: 0
-                    val name = remember { mutableStateOf(vm.noteName(noteId)?:"") }
+                    val name = remember { mutableStateOf(vm.notes.name.lookup(noteId)?:"") }
 
                     DialogRename(
                         name = name.value,
                         onNameValueChanged = { new -> name.value = new },
                         onAccepted = { new ->
-                            vm.updateNoteName(noteId, new)
+                            vm.notes.name.update(noteId, new)
                             ctl.popBackStack()
                         },
                         onAbortRequest = {
@@ -201,7 +201,7 @@ fun Main(vm: MainVM = viewModel()) {
                     arguments = listOf(navArgument("noteId") { type = NavType.LongType })
                 ) {
                     val noteId = it.arguments?.getLong("noteId") ?: 0
-                    val name = remember { vm.noteName(noteId)?:"" }
+                    val name = remember { vm.notes.name.lookup(noteId)?:"" }
 
                     DialogDeleteNote(
                         name = name,

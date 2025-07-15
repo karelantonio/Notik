@@ -83,12 +83,12 @@ fun NoteScreen(
                 }
 
                 dialog("rename") {
-                    val name = rememberSaveable { mutableStateOf(vm?.noteName(noteId)?:"") }
+                    val name = rememberSaveable { mutableStateOf(vm?.notes?.name?.lookup(noteId) ?: "") }
                     DialogRename(
                         name = name.value,
                         onNameValueChanged = { name.value = it },
                         onAccepted = {
-                            vm?.updateName(id = noteId, it)
+                            vm?.notes?.name?.update(noteId, it)
                             ctl.popBackStack()
                         },
                         onAbortRequest = {
@@ -97,7 +97,7 @@ fun NoteScreen(
                 }
 
                 dialog("delete") {
-                    val name = remember { vm?.noteName(noteId)?:"" }
+                    val name = remember { vm?.notes?.name?.lookup(noteId) ?: "" }
                     DialogDeleteNote(
                         name = name,
                         onApproved = {
@@ -111,12 +111,12 @@ fun NoteScreen(
                 }
 
                 dialog("changeColor") {
-                    val color = remember { vm?.noteColor(noteId)?:0 }
+                    val color = remember { vm?.notes?.color?.lookup(noteId) ?: 0 }
                     DialogChooseColor(
                         default = color,
                         onAbort = { ctl.popBackStack() },
                         onSelected = {
-                            vm?.updateColor(noteId, it)
+                            vm?.notes?.color?.update(noteId, it)
                             ctl.popBackStack()
                         }
                     )
@@ -140,11 +140,11 @@ fun MainNoteScreen(
     DisposableEffect(Unit) {
         onDispose {
             // Save
-            vm?.updateContent(noteId, content.value)
+            vm?.apply { notes.content.update(noteId, content.value) }
         }
     }
 
-    val noteTitle = remember(vm?.updateIdx?.value ?: 0) { vm?.noteName(noteId) ?: "" }
+    val noteTitle = remember(vm?.updateIdx?.value ?: 0) { vm?.notes?.name?.lookup(noteId) ?:"" }
 
     Scaffold(
         topBar = { MainNoteScreenTopBar(noteTitle = noteTitle, ctl = ctl, onExit = onExit) },
@@ -152,7 +152,7 @@ fun MainNoteScreen(
 
             FloatingActionButton(onClick = {
                 if (editing.value) {
-                    vm?.updateContent(noteId, content.value)
+                    vm?.notes?.content?.update(noteId, content.value)
                     editing.value = false
                 } else {
                     editing.value = true

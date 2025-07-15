@@ -10,7 +10,7 @@ import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
 import java.util.Date
 
-class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
+class NotesDb(app: Context, val name: String = DATABASE_NAME) :
     SQLiteOpenHelper(app, name, null, V1) {
 
     /**
@@ -98,114 +98,6 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         db.close()
 
         return de
-    }
-
-
-    fun queryNoteName(id: Long): String? {
-        val db = readableDatabase
-        val curs = db.rawQuery(
-            "SELECT ${Contract.Note.NAME} FROM ${Contract.Note.TABLENAME} WHERE id=$id",
-            emptyArray()
-        )
-
-        var res: String? = null
-
-        if (curs.moveToFirst()) {
-            res = curs.getString(0)
-        }
-
-        curs.close()
-        db.close()
-
-        return res
-    }
-
-    fun queryNoteColor(id: Long): Long? {
-        val db = readableDatabase
-        val curs = db.rawQuery(
-            "SELECT ${Contract.Note.COLOR} FROM ${Contract.Note.TABLENAME} WHERE id=$id",
-            emptyArray()
-        )
-        var res: Long? = null
-        if (curs.moveToFirst()) {
-            res = curs.getLong(0)
-        }
-        curs.close()
-        db.close()
-        return res
-    }
-
-    fun updateNoteName(id: Long, new: String) {
-        val db = writableDatabase
-
-        val cv = ContentValues()
-        cv.put(Contract.Note.NAME, new)
-
-        db.update(Contract.Note.TABLENAME, cv, "id=$id", emptyArray())
-
-        db.close()
-    }
-
-    fun updateTitle(note: Long, newTitle: String) {
-        val db = writableDatabase
-        val cv = ContentValues()
-        cv.put(Contract.Note.NAME, newTitle)
-        cv.put(Contract.Note.LAST_UPDATE, Date().time)
-        db.update(Contract.Note.TABLENAME, cv, "id=$note", emptyArray())
-        db.close()
-    }
-
-
-    fun updateColor(note: Long, newColor: Long) {
-        val db = writableDatabase
-        val cv = ContentValues()
-        cv.put(Contract.Note.COLOR, newColor)
-        cv.put(Contract.Note.LAST_UPDATE, Date().time)
-        db.update(Contract.Note.TABLENAME, cv, "id=$note", emptyArray())
-        db.close()
-    }
-
-
-    fun updateNoteContent(note: Long, content: String) {
-        val db = writableDatabase
-        val cv = ContentValues()
-        cv.put(Contract.Note.CONTENT, content)
-        cv.put(Contract.Note.LAST_UPDATE, Date().time)
-        db.update(Contract.Note.TABLENAME, cv, "id=$note", emptyArray())
-        db.close()
-    }
-
-    fun updateNoteColor(noteId: Long, color: Long) {
-        val db = writableDatabase
-        val cv = ContentValues()
-        cv.put(Contract.Note.COLOR, color)
-        db.update(Contract.Note.TABLENAME, cv, "id=$noteId", emptyArray())
-        db.close()
-    }
-
-    fun updateNote(note: NoteEntry) {
-        val db = writableDatabase
-
-        val ct = ContentValues()
-        ct.put(Contract.Note.PARENT_DIR, note.parentDir)
-        ct.put(Contract.Note.NAME, note.name)
-        ct.put(Contract.Note.LAST_UPDATE, note.modifyDate.time)
-        ct.put(Contract.Note.DATE, note.creationDate.time)
-        ct.put(Contract.Note.COLOR, note.color)
-
-        val curs = db.rawQuery(
-            "UPDATE ${Contract.Note.TABLENAME} SET ${Contract.Note.PARENT_DIR}=?, ${Contract.Note.NAME}=?, ${Contract.Note.CONTENT}=?, ${Contract.Note.LAST_UPDATE}=?, ${Contract.Note.DATE}=?, ${Contract.Note.COLOR}=? WHERE id=${note.id}",
-            arrayOf(
-                note.parentDir.toString(),
-                note.name,
-                note.content,
-                note.modifyDate.time.toString(),
-                note.creationDate.time.toString(),
-                note.color.toString()
-            )
-        )
-        curs.close()
-        db.close()
     }
 
     fun listDirs(parent: Long): List<DirEntry> {
@@ -297,28 +189,6 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
     fun removeNote(note: Long) {
         val db = writableDatabase
         db.delete(Contract.Note.TABLENAME, "id=$note", emptyArray())
-        db.close()
-    }
-
-    /**
-     * Update the SEQ number in that dir
-     */
-    fun updateDirSeq(dirId: Long, seq: Long) {
-        val db = writableDatabase
-        val cv = ContentValues()
-        cv.put(Contract.Tree.SEQ, seq)
-        db.update(Contract.Tree.TABLENAME, cv, "id=$dirId", emptyArray())
-        db.close()
-    }
-
-    /**
-     * Update the SEQ number in that note
-     */
-    fun updateNoteSeq(noteId: Long, seq: Long) {
-        val db = writableDatabase
-        val cv = ContentValues()
-        cv.put(Contract.Note.SEQ, seq)
-        db.update(Contract.Note.TABLENAME, cv, "id=$noteId", emptyArray())
         db.close()
     }
 }
