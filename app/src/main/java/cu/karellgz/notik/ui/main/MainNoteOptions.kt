@@ -29,7 +29,7 @@ fun MainNoteOptions(
     AppTheme {
         BasicDialog(onDismissRequest = { ctl.popBackStack() }) {
             DropdownMenuItem(
-                onClick = { ctl.popBackStack(); ctl.navigate("rename/$noteId") },
+                onClick = { ctl.popBackStack(); ctl.navigate("renameNote/$noteId") },
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = {
                     Icon(
@@ -42,7 +42,7 @@ fun MainNoteOptions(
                 }
             )
             DropdownMenuItem(
-                onClick = { ctl.popBackStack(); ctl.navigate("changeColor/$noteId") },
+                onClick = { ctl.popBackStack(); ctl.navigate("changeNoteColor/$noteId") },
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = {
                     Icon(
@@ -81,7 +81,7 @@ fun MainNoteOptions(
                 }
             )
             DropdownMenuItem(
-                onClick = { ctl.popBackStack(); ctl.navigate("delete/$noteId") },
+                onClick = { ctl.popBackStack(); ctl.navigate("deleteNote/$noteId") },
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = {
                     Icon(

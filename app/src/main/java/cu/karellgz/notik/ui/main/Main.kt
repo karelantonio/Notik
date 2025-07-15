@@ -160,7 +160,7 @@ fun Main(vm: MainVM = viewModel()) {
                 }
 
                 dialog(
-                    "changeColor/{noteId}",
+                    "changeNoteColor/{noteId}",
                     arguments = listOf(navArgument("noteId") { type = NavType.LongType })
                 ) {
                     val noteId = it.arguments?.getLong("noteId") ?: 0
@@ -177,7 +177,7 @@ fun Main(vm: MainVM = viewModel()) {
                 }
 
                 dialog(
-                    "rename/{noteId}",
+                    "renameNote/{noteId}",
                     arguments = listOf(navArgument("noteId") { type = NavType.LongType })
                 ) {
                     val noteId = it.arguments?.getLong("noteId") ?: 0
@@ -197,7 +197,7 @@ fun Main(vm: MainVM = viewModel()) {
                 }
 
                 dialog(
-                    "delete/{noteId}",
+                    "deleteNote/{noteId}",
                     arguments = listOf(navArgument("noteId") { type = NavType.LongType })
                 ) {
                     val noteId = it.arguments?.getLong("noteId") ?: 0
