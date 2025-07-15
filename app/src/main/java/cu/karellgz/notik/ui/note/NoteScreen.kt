@@ -45,6 +45,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import cu.karellgz.notik.R
 import cu.karellgz.notik.ui.AppTheme
+import cu.karellgz.notik.ui.common.DialogChooseColor
 import cu.karellgz.notik.ui.common.DialogDeleteNote
 import cu.karellgz.notik.ui.common.DialogRename
 import cu.karellgz.notik.ui.common.WebView
@@ -104,6 +105,18 @@ fun NoteScreen(
                             onExit()
                         },
                         onRejected = {
+                            ctl.popBackStack()
+                        }
+                    )
+                }
+
+                dialog("changeColor") {
+                    val color = remember { vm?.noteColor(noteId)?:0 }
+                    DialogChooseColor(
+                        default = color,
+                        onAbort = { ctl.popBackStack() },
+                        onSelected = {
+                            vm?.updateColor(noteId, it)
                             ctl.popBackStack()
                         }
                     )
@@ -209,14 +222,15 @@ fun MainNoteScreenTopBar(noteTitle: String, ctl: NavHostController, onExit: () -
             expanded = dropDownVis.value,
             onDismissRequest = { dropDownVis.value = false }) {
 
+
             DropdownMenuItem(leadingIcon = {
                 Icon(
-                    painter = painterResource(id = R.drawable.delete_outline),
-                    contentDescription = "Delete"
+                    painter = painterResource(id = R.drawable.palette_outline),
+                    contentDescription = "Change color"
                 )
-            }, text = { Text(text = "Eliminar") }, onClick = {
+            }, text = { Text(text = "Cambiar color") }, onClick = {
                 dropDownVis.value = false
-                ctl.navigate("delete")
+                ctl.navigate("changeColor")
             })
 
             DropdownMenuItem(leadingIcon = {
@@ -227,6 +241,16 @@ fun MainNoteScreenTopBar(noteTitle: String, ctl: NavHostController, onExit: () -
             }, text = { Text(text = "Renombrar") }, onClick = {
                 dropDownVis.value = false
                 ctl.navigate("rename")
+            })
+
+            DropdownMenuItem(leadingIcon = {
+                Icon(
+                    painter = painterResource(id = R.drawable.delete_outline),
+                    contentDescription = "Delete"
+                )
+            }, text = { Text(text = "Eliminar") }, onClick = {
+                dropDownVis.value = false
+                ctl.navigate("delete")
             })
         }
     })

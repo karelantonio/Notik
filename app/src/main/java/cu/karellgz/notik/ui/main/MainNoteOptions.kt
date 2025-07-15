@@ -42,7 +42,7 @@ fun MainNoteOptions(
                 }
             )
             DropdownMenuItem(
-                onClick = { },
+                onClick = { ctl.popBackStack(); ctl.navigate("changeColor/$noteId") },
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = {
                     Icon(

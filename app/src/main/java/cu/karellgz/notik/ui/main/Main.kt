@@ -21,6 +21,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import cu.karellgz.notik.NoteActivity
 import cu.karellgz.notik.ui.AppTheme
+import cu.karellgz.notik.ui.common.DialogChooseColor
 import cu.karellgz.notik.utils.LightCardColors
 import cu.karellgz.notik.viewmodel.DirItem
 import cu.karellgz.notik.viewmodel.MainVM
@@ -154,6 +155,23 @@ fun Main(vm: MainVM = viewModel()) {
                     arguments = listOf(navArgument("dirId") { type = NavType.LongType })
                 ) {
 
+                }
+
+                dialog(
+                    "changeColor/{noteId}",
+                    arguments = listOf(navArgument("noteId") { type = NavType.LongType })
+                ) {
+                    val noteId = it.arguments?.getLong("noteId") ?: 0
+                    val color = remember { vm.noteColor(noteId)?:0 }
+
+                    DialogChooseColor(
+                        default = color,
+                        onAbort = { ctl.popBackStack() },
+                        onSelected = { new ->
+                            vm.updateNoteColor(noteId, new)
+                            ctl.popBackStack()
+                        }
+                    )
                 }
             }
         }

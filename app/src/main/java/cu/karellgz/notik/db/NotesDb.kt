@@ -120,6 +120,21 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         return res
     }
 
+    fun queryNoteColor(id: Long): Long? {
+        val db = readableDatabase
+        val curs = db.rawQuery(
+            "SELECT ${Contract.Note.COLOR} FROM ${Contract.Note.TABLENAME} WHERE id=$id",
+            emptyArray()
+        )
+        var res: Long? = null
+        if (curs.moveToFirst()) {
+            res = curs.getLong(0)
+        }
+        curs.close()
+        db.close()
+        return res
+    }
+
     fun updateNoteName(id: Long, new: String) {
         val db = writableDatabase
 
@@ -157,6 +172,14 @@ class NotesDb(val app: Context, val name: String = DATABASE_NAME) :
         cv.put(Contract.Note.CONTENT, content)
         cv.put(Contract.Note.LAST_UPDATE, Date().time)
         db.update(Contract.Note.TABLENAME, cv, "id=$note", emptyArray())
+        db.close()
+    }
+
+    fun updateNoteColor(noteId: Long, color: Long) {
+        val db = writableDatabase
+        val cv = ContentValues()
+        cv.put(Contract.Note.COLOR, color)
+        db.update(Contract.Note.TABLENAME, cv, "id=$noteId", emptyArray())
         db.close()
     }
 

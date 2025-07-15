@@ -75,6 +75,15 @@ class MainVM(app: Application) : AndroidViewModel(app) {
     fun updateDirSeq(noteId: Long, seq: Long) {
         db.updateNoteSeq(noteId = noteId, seq = seq)
     }
+
+    fun noteColor(noteId: Long): Long? {
+        return db.queryNoteColor(noteId)
+    }
+
+    fun updateNoteColor(noteId: Long, color: Long) {
+        db.updateNoteColor(noteId, color)
+        triggerRevalidation()
+    }
 }
 
 sealed class DirItem {

@@ -32,6 +32,14 @@ class NoteVM(app: Application) : AndroidViewModel(app) {
         return db.queryNoteName(id)
     }
 
+    fun noteColor(id: Long): Long? {
+        return db.queryNoteColor(id)
+    }
+
+    fun updateNoteColor(id: Long, color: Long) {
+        db.updateNoteColor(id, color)
+    }
+
     fun updateName(id: Long, new: String) {
         db.updateNoteName(id, new)
         triggerRevalidation()
