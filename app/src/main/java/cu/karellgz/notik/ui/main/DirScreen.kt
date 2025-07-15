@@ -1,4 +1,4 @@
-package cu.karellgz.notik.ui
+package cu.karellgz.notik.ui.main
 
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import cu.karellgz.notik.R
+import cu.karellgz.notik.ui.AppTheme
 import cu.karellgz.notik.viewmodel.DirItem
 import cu.karellgz.notik.viewmodel.MainVM
 import java.util.Collections

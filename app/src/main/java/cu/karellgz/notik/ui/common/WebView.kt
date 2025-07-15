@@ -1,4 +1,4 @@
-package cu.karellgz.notik.ui
+package cu.karellgz.notik.ui.common
 
 import android.annotation.SuppressLint
 import android.view.ViewGroup

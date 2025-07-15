@@ -1,4 +1,4 @@
-package cu.karellgz.notik.ui
+package cu.karellgz.notik.ui.main
 
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,6 +20,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import cu.karellgz.notik.NoteActivity
+import cu.karellgz.notik.ui.AppTheme
 import cu.karellgz.notik.utils.LightCardColors
 import cu.karellgz.notik.viewmodel.DirItem
 import cu.karellgz.notik.viewmodel.MainVM

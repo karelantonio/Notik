@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cu.karellgz.notik.ui.NoteScreen
+import cu.karellgz.notik.ui.note.NoteScreen
 
 class NoteActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

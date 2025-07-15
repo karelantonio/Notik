@@ -1,4 +1,4 @@
-package cu.karellgz.notik.ui
+package cu.karellgz.notik.ui.note
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -18,6 +18,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import cu.karellgz.notik.ui.AppTheme
+import cu.karellgz.notik.ui.common.BasicDialog
 import cu.karellgz.notik.viewmodel.NoteVM
 
 
