@@ -53,6 +53,7 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Collections
 import java.util.Date
+import java.util.Locale
 import kotlin.math.abs
 
 @Preview(showSystemUi = true, showBackground = true)
@@ -325,9 +326,12 @@ fun FileItem(
                     val year = cal.get(Calendar.YEAR)
 
                     val min = cal.get(Calendar.MINUTE)
-                    val hour = cal.get(Calendar.HOUR)
+                    val minF = java.lang.String.format(Locale.ENGLISH, "%02d", min)
+                    val hour = (cal.get(Calendar.HOUR) + 11) % 12 + 1
 
-                    return@remember "$hour:$min de $day/$month/$year"
+                    val amPm = if (cal.get(Calendar.AM_PM) == 0) "AM" else "PM"
+
+                    return@remember "$hour:$minF $amPm de $day/$month/$year"
                 }
 
                 Text(
@@ -397,9 +401,9 @@ fun DirItem(
         modifier = modifier,
         interactionSource = interactionSource,
         onClick = {
-            if(isLongPressTriggered.value){
+            if (isLongPressTriggered.value) {
                 isLongPressTriggered.value = false
-            }else{
+            } else {
                 onClick()
             }
         }, shape = RectangleShape
