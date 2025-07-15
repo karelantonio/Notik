@@ -132,7 +132,7 @@ fun MainNoteScreen(
                 }
             }) {
                 Icon(
-                    imageVector = if (editing.value) Icons.Default.Done else Icons.Default.Edit,
+                    painter = painterResource(id = if (editing.value) R.drawable.check_outline else R.drawable.pencil_outline),
                     contentDescription = if (editing.value) "Done" else "Edit"
                 )
             }
@@ -197,7 +197,7 @@ fun MainNoteScreenTopBar(noteTitle: String, ctl: NavHostController, onExit: () -
 
             DropdownMenuItem(leadingIcon = {
                 Icon(
-                    imageVector = Icons.Default.Delete,
+                    painter = painterResource(id = R.drawable.delete_outline),
                     contentDescription = "Delete"
                 )
             }, text = { Text(text = "Eliminar") }, onClick = {
@@ -207,7 +207,7 @@ fun MainNoteScreenTopBar(noteTitle: String, ctl: NavHostController, onExit: () -
 
             DropdownMenuItem(leadingIcon = {
                 Icon(
-                    painter = painterResource(id = R.drawable.pencil),
+                    painter = painterResource(id = R.drawable.pencil_outline),
                     contentDescription = "Rename"
                 )
             }, text = { Text(text = "Renombrar") }, onClick = {

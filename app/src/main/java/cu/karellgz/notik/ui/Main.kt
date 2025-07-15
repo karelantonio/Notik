@@ -140,7 +140,18 @@ fun Main(vm: MainVM = viewModel()) {
                     NewDirScreen(parent, ctl = ctl, modifier = Modifier.fillMaxSize(), vm = vm)
                 }
 
-                dialog("noteoptions/{noteid}") {
+                dialog(
+                    "noteoptions/{noteId}",
+                    arguments = listOf(navArgument("noteId") { type = NavType.LongType })
+                ) {
+                    val noteId = it.arguments?.getLong("noteId") ?: 0
+                    MainNoteOptions(noteId = noteId, vm = vm, ctl = ctl)
+                }
+
+                dialog(
+                    "diroptions/{dirId}",
+                    arguments = listOf(navArgument("dirId") { type = NavType.LongType })
+                ) {
 
                 }
             }

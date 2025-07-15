@@ -95,8 +95,11 @@ fun DirScreen(
                 },
                 onNoteClicked = onNoteClicked,
                 onSwapped = onSwapped,
-                onItemLongClicked = {
-                    // TODO
+                onItemLongClicked = { item ->
+                    when (item) {
+                        is DirItem.Note -> ctl.navigate("noteoptions/${item.id}")
+                        is DirItem.Dir -> ctl.navigate("diroptions/${item.id}")
+                    }
                 }
             )
         }

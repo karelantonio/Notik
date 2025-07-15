@@ -235,6 +235,7 @@ fun FileItem(
     val interactionSource = remember {
         MutableInteractionSource()
     }
+    val isLongPressTriggered = remember { mutableStateOf(false) }
     val isPressed = remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -242,12 +243,14 @@ fun FileItem(
         interactionSource.interactions.collect {
             when (it) {
                 is PressInteraction.Press -> {
+                    isLongPressTriggered.value = false
                     isPressed.value = true
                     scope.launch {
                         delay(800)
                         if (isPressed.value) {
                             // On Long Clicked
                             onLongClick()
+                            isLongPressTriggered.value = true
                         }
                     }
                 }
@@ -273,7 +276,13 @@ fun FileItem(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                onClick = onClick
+                onClick = {
+                    if (isLongPressTriggered.value) {
+                        isLongPressTriggered.value = false
+                    } else {
+                        onClick()
+                    }
+                }
             ),
     ) {
         Surface(
@@ -352,11 +361,17 @@ fun DirItemPreview() {
 }
 
 @Composable
-fun DirItem(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, onLongClick: () -> Unit = {}) {
+fun DirItem(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: () -> Unit = {}
+) {
 
     val interactionSource = remember {
         MutableInteractionSource()
     }
+    val isLongPressTriggered = remember { mutableStateOf(false) }
     val isPressed = remember {
         mutableStateOf(false)
     }
@@ -364,16 +379,19 @@ fun DirItem(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, o
 
     LaunchedEffect(key1 = Unit) {
         interactionSource.interactions.collect {
-            when(it) {
+            when (it) {
                 is PressInteraction.Press -> {
+                    isLongPressTriggered.value = false
                     isPressed.value = true
                     scope.launch {
-                       delay(800)
-                        if(isPressed.value){
+                        delay(800)
+                        if (isPressed.value) {
                             onLongClick()
+                            isLongPressTriggered.value = true
                         }
                     }
                 }
+
                 is PressInteraction.Release, is PressInteraction.Cancel -> {
                     isPressed.value = false
                 }
@@ -381,7 +399,17 @@ fun DirItem(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, o
         }
     }
 
-    TextButton(modifier = modifier, interactionSource = interactionSource, onClick = onClick, shape = RectangleShape) {
+    TextButton(
+        modifier = modifier,
+        interactionSource = interactionSource,
+        onClick = {
+            if(isLongPressTriggered.value){
+                isLongPressTriggered.value = false
+            }else{
+                onClick()
+            }
+        }, shape = RectangleShape
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
