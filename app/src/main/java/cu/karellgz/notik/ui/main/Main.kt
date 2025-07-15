@@ -69,7 +69,7 @@ fun Main(vm: MainVM = viewModel()) {
                 ) {
                     val dirId = it.arguments?.getLong("dirId") ?: 0
 
-                    val dirname = remember { vm.dirname(dirId) ?: "" }
+                    val dirname = remember { vm.dirs.name.lookup(dirId) ?: "" }
                     // Using the update idx as the key ensures that whenever a change in the database
                     // occurs (potentially in the Tree table) triggers recomposition
                     val items = remember(vm.updateIdx.value) { mutableStateOf(vm.listDir(dirId)) }
@@ -206,7 +206,7 @@ fun Main(vm: MainVM = viewModel()) {
                     DialogDeleteNote(
                         name = name,
                         onApproved = {
-                            vm.deleteNote(noteId)
+                            vm.notes.remove(noteId)
                             ctl.popBackStack()
                         },
                         onRejected = { ctl.popBackStack() }

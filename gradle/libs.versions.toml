@@ -10,6 +10,7 @@ activityCompose = "1.8.0"
 composeBom = "2023.08.00"
 navigationCompose = "2.7.0"
 #accompanistWebview = "0.36.0"
+hilt = "2.48.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -37,9 +38,13 @@ androidx-navigation-runtime-ktx = { group = "androidx.navigation", name ="naviga
 
 org-commonmark-commonmark = { group = "org.commonmark", name = "commonmark", version="0.17.0" }
 
+# Dagger hilt
+com-google-dagger-hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+com-google-dagger-hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+
 #accompanist-webview = { group = "com.google.accompanist", name = "accompanist-webview", version.ref = "accompanistWebview" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-
+dagger-hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

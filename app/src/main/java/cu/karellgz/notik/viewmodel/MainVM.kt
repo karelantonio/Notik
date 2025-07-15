@@ -7,21 +7,35 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import cu.karellgz.notik.App
+import cu.karellgz.notik.db.Contract
 import cu.karellgz.notik.db.NotesDb
 import cu.karellgz.notik.db.NotesRepository
 import cu.karellgz.notik.db.TreeRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Date
+import javax.inject.Inject
 import kotlin.math.min
 
-class MainVM(app: Application) : AndroidViewModel(app) {
-    val db = (app as App).db
-    val writableDb = (app as App).writableDatabase
+@HiltViewModel
+class MainVM @Inject constructor(
+    val notes: NotesRepository,
+    val dirs: TreeRepository
+) : ViewModel() {
     val updateIdx = mutableStateOf(0.toLong())
-    val notes = NotesRepository(writableDb) { _, _ ->
-        triggerRevalidation()
-    }
-    val dirs = TreeRepository(writableDb) { _, _ ->
-        triggerRevalidation()
+
+    init {
+        notes.onUpdate = { _, col ->
+            if(col!=Contract.Note.SEQ) {
+                // Not necessary
+                triggerRevalidation()
+            }
+        }
+        dirs.onUpdate = { _, col ->
+            if(col!=Contract.Note.SEQ) {
+                // Not necessary
+                triggerRevalidation()
+            }
+        }
     }
 
     fun wrap_to_40_chars(s: String): String {
@@ -40,8 +54,8 @@ class MainVM(app: Application) : AndroidViewModel(app) {
      * List all the items inside the given directory
      */
     fun listDir(dir: Long): List<DirItem> {
-        val dirs = db.listDirs(dir).map { DirItem.Dir(it.name, it.id, it.seq) }
-        val notes = db.listNotes(dir).map {
+        val dirs = dirs.listWithParent(dir).map { DirItem.Dir(it.name, it.id, it.seq) }
+        val notes = notes.listWithParent(dir).map {
             DirItem.Note(
                 it.name,
                 it.id,
@@ -54,12 +68,8 @@ class MainVM(app: Application) : AndroidViewModel(app) {
         return dirs + notes
     }
 
-    fun dirname(dirid: Long): String? {
-        return db.queryDir(dirid)?.name
-    }
-
     fun newDir(name: String, parent: Long): Long {
-        val newId = db.newDir(parent, name)
+        val newId = dirs.newDir(parent, name)
         triggerRevalidation()
         return newId
     }
@@ -68,18 +78,9 @@ class MainVM(app: Application) : AndroidViewModel(app) {
      * Create a new note and return the new ID
      */
     fun newNote(name: String, color: Long, parent: Long, content: String = ""): Long {
-        val new = db.newNote(name = name, content = content, color = color, parent = parent)
+        val new = notes.newNote(name = name, content = content, color = color, parent = parent)
         triggerRevalidation()
         return new
-    }
-
-    fun deleteNote(noteId: Long) {
-        db.removeNote(noteId)
-        triggerRevalidation()
-    }
-
-    override fun onCleared() {
-        writableDb.close()
     }
 }
 

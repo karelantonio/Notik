@@ -83,7 +83,8 @@ fun NoteScreen(
                 }
 
                 dialog("rename") {
-                    val name = rememberSaveable { mutableStateOf(vm?.notes?.name?.lookup(noteId) ?: "") }
+                    val name =
+                        rememberSaveable { mutableStateOf(vm?.notes?.name?.lookup(noteId) ?: "") }
                     DialogRename(
                         name = name.value,
                         onNameValueChanged = { name.value = it },
@@ -101,7 +102,7 @@ fun NoteScreen(
                     DialogDeleteNote(
                         name = name,
                         onApproved = {
-                            vm?.removeNote(noteId)
+                            vm?.notes?.remove(noteId)
                             onExit()
                         },
                         onRejected = {
@@ -135,7 +136,7 @@ fun MainNoteScreen(
     onExit: () -> Unit
 ) {
     val editing = rememberSaveable { mutableStateOf(editingWhenOpened) }
-    val content = rememberSaveable { mutableStateOf(vm?.noteContent(noteId) ?: "") }
+    val content = rememberSaveable { mutableStateOf(vm?.notes?.content?.lookup(noteId) ?: "") }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -144,7 +145,7 @@ fun MainNoteScreen(
         }
     }
 
-    val noteTitle = remember(vm?.updateIdx?.value ?: 0) { vm?.notes?.name?.lookup(noteId) ?:"" }
+    val noteTitle = remember(vm?.updateIdx?.value ?: 0) { vm?.notes?.name?.lookup(noteId) ?: "" }
 
     Scaffold(
         topBar = { MainNoteScreenTopBar(noteTitle = noteTitle, ctl = ctl, onExit = onExit) },

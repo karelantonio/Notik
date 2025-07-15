@@ -4,25 +4,31 @@ import android.app.Application
 import android.database.sqlite.SQLiteDatabase
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import cu.karellgz.notik.App
 import cu.karellgz.notik.db.NoteEntry
 import cu.karellgz.notik.db.NotesDb
 import cu.karellgz.notik.db.NotesRepository
 import cu.karellgz.notik.db.TreeRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import java.time.LocalDate
 import java.util.Date
+import javax.inject.Inject
 
-class NoteVM(app: Application) : AndroidViewModel(app) {
-    val db = (app as App).db
-    val writableDb = (app as App).writableDatabase
+@HiltViewModel
+class NoteVM @Inject constructor(val notes: NotesRepository, val tree: TreeRepository) :
+    ViewModel() {
     val updateIdx = mutableStateOf(0)
-    val notes = NotesRepository(writableDb) { _, _ ->
-        triggerRevalidation()
-    }
-    val tree = TreeRepository(writableDb) { _, _ ->
-        triggerRevalidation()
+
+    init {
+        notes.onUpdate = { _, _ ->
+            triggerRevalidation()
+        }
+        tree.onUpdate = { _, _ ->
+            triggerRevalidation()
+        }
     }
 
 
@@ -30,23 +36,9 @@ class NoteVM(app: Application) : AndroidViewModel(app) {
         updateIdx.value += 1
     }
 
-
-    fun note(id: Long): NoteEntry? {
-        return db.queryNote(id)
-    }
-
-    fun noteContent(id: Long): String? {
-        return db.queryNote(id)?.content
-    }
-
-    fun removeNote(id: Long) {
-        db.removeNote(id)
-        triggerRevalidation()
-    }
-
     fun convertToHtml(noteId: Long, dark: Boolean): String {
         // This is actually pretty fast, no need to over engineer it
-        val data = noteContent(noteId) ?: ""
+        val data = notes.content.lookup(noteId) ?: ""
         val processed =
             data.replace("\\(", "<span class=\"math-inline\">").replace("\\)", "</span>")
                 .replace("\\[", "<span class=\"math-display\">").replace("\\]", "</span>")

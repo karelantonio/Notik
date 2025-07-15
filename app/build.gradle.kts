@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
+    alias(libs.plugins.dagger.hilt)
+    id("kotlin-kapt")
 }
 
 android {
@@ -78,5 +80,13 @@ dependencies {
 
     implementation(libs.org.commonmark.commonmark)
 
+    // Dagger hilt (DI)
+    implementation(libs.com.google.dagger.hilt.android)
+    kapt(libs.com.google.dagger.hilt.compiler)
+
     //implementation(libs.accompanist.webview)
+}
+
+hilt {
+    enableAggregatingTask = false
 }
