@@ -156,7 +156,8 @@ fun Main(vm: MainVM = viewModel()) {
                     "diroptions/{dirId}",
                     arguments = listOf(navArgument("dirId") { type = NavType.LongType })
                 ) {
-
+                    val dirId = it.arguments?.getLong("dirId") ?: 0
+                    MainDirOptions(dirId = dirId, vm = vm, ctl = ctl)
                 }
 
                 dialog(
