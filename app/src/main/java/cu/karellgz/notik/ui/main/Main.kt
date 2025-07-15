@@ -22,6 +22,7 @@ import androidx.navigation.navArgument
 import cu.karellgz.notik.NoteActivity
 import cu.karellgz.notik.ui.AppTheme
 import cu.karellgz.notik.ui.common.DialogChooseColor
+import cu.karellgz.notik.ui.common.DialogRename
 import cu.karellgz.notik.utils.LightCardColors
 import cu.karellgz.notik.viewmodel.DirItem
 import cu.karellgz.notik.viewmodel.MainVM
@@ -169,6 +170,26 @@ fun Main(vm: MainVM = viewModel()) {
                         onAbort = { ctl.popBackStack() },
                         onSelected = { new ->
                             vm.updateNoteColor(noteId, new)
+                            ctl.popBackStack()
+                        }
+                    )
+                }
+
+                dialog(
+                    "rename/{noteId}",
+                    arguments = listOf(navArgument("noteId") { type = NavType.LongType })
+                ) {
+                    val noteId = it.arguments?.getLong("noteId") ?: 0
+                    val name = remember { mutableStateOf(vm.noteName(noteId)?:"") }
+
+                    DialogRename(
+                        name = name.value,
+                        onNameValueChanged = { new -> name.value = new },
+                        onAccepted = { new ->
+                            vm.updateNoteName(noteId, new)
+                            ctl.popBackStack()
+                        },
+                        onAbortRequest = {
                             ctl.popBackStack()
                         }
                     )

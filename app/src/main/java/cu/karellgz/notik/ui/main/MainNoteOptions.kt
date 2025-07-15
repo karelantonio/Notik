@@ -29,7 +29,7 @@ fun MainNoteOptions(
     AppTheme {
         BasicDialog(onDismissRequest = { ctl.popBackStack() }) {
             DropdownMenuItem(
-                onClick = { },
+                onClick = { ctl.popBackStack(); ctl.navigate("rename/$noteId") },
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = {
                     Icon(

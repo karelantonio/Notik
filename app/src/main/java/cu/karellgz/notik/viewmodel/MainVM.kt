@@ -84,6 +84,15 @@ class MainVM(app: Application) : AndroidViewModel(app) {
         db.updateNoteColor(noteId, color)
         triggerRevalidation()
     }
+
+    fun noteName(noteId: Long): String? {
+        return db.queryNoteName(noteId)
+    }
+
+    fun updateNoteName(noteId: Long, new: String) {
+        db.updateNoteName(noteId, new)
+        triggerRevalidation()
+    }
 }
 
 sealed class DirItem {
