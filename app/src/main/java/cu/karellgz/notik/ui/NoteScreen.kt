@@ -92,7 +92,17 @@ fun NoteScreen(
                 }
 
                 dialog("delete") {
-                    NoteDeleteScreen(noteId, ctl, vm, onExit)
+                    val name = remember { vm?.noteName(noteId)?:"" }
+                    DialogDeleteNote(
+                        name = name,
+                        onApproved = {
+                            vm?.removeNote(noteId)
+                            onExit()
+                        },
+                        onRejected = {
+                            ctl.popBackStack()
+                        }
+                    )
                 }
             }
         }

@@ -10,31 +10,36 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import cu.karellgz.notik.viewmodel.NoteVM
 
-
 @Preview
 @Composable
-fun NoteDeleteScreen(
-    noteId: Long = 0,
-    ctl: NavHostController = rememberNavController(),
-    vm: NoteVM? = null,
-    onExit: () -> Unit = {}
+fun PreviewDialogDeleteNote() {
+    DialogDeleteNote("Candela", onApproved = {}, onRejected = {})
+}
+
+@Composable
+fun DialogDeleteNote(
+    name: String,
+    onApproved: () -> Unit,
+    onRejected: () -> Unit,
 ) {
 
     AppTheme {
-        BasicDialog(onDismissRequest = { ctl.popBackStack() }) {
+        BasicDialog(onDismissRequest = onRejected) {
             Text(
-                "¿Seguro que deseas eliminar la nota?",
-                style = MaterialTheme.typography.titleLarge
+                "¿Seguro que deseas eliminar la nota: $name?",
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                "Esta acción no se puede deshacer",
+                "Esta acción no se puede deshacer.",
                 style = MaterialTheme.typography.bodyLarge
             )
             Spacer(modifier = Modifier.height(24.dp))
@@ -42,11 +47,14 @@ fun NoteDeleteScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = {
-                    vm?.removeNote(noteId)
-                    onExit()
-                }) {
-                    Text("Eliminar")
+                TextButton(onClick = onRejected) {
+                    Text("Cancelar")
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                TextButton(onClick = onApproved) {
+                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
                 }
             }
         }
