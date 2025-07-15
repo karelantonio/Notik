@@ -46,6 +46,7 @@ import androidx.navigation.compose.rememberNavController
 import cu.karellgz.notik.R
 import cu.karellgz.notik.ui.AppTheme
 import cu.karellgz.notik.ui.common.DialogDeleteNote
+import cu.karellgz.notik.ui.common.DialogRename
 import cu.karellgz.notik.ui.common.WebView
 import cu.karellgz.notik.viewmodel.NoteVM
 
@@ -81,7 +82,17 @@ fun NoteScreen(
                 }
 
                 dialog("rename") {
-                    NoteRenameScreen(noteId, ctl = ctl, vm = vm)
+                    val name = rememberSaveable { mutableStateOf(vm?.noteName(noteId)?:"") }
+                    DialogRename(
+                        name = name.value,
+                        onNameValueChanged = { name.value = it },
+                        onAccepted = {
+                            vm?.updateName(id = noteId, it)
+                            ctl.popBackStack()
+                        },
+                        onAbortRequest = {
+                            ctl.popBackStack()
+                        })
                 }
 
                 dialog("delete") {

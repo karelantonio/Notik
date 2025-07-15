@@ -1,4 +1,4 @@
-package cu.karellgz.notik.ui.note
+package cu.karellgz.notik.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -12,40 +12,41 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import cu.karellgz.notik.ui.AppTheme
-import cu.karellgz.notik.ui.common.BasicDialog
-import cu.karellgz.notik.viewmodel.NoteVM
 
 
 @Preview
 @Composable
-fun PreviewRenameNote() {
-    NoteRenameScreen(noteId = 0)
+fun PreviewDialogRename() {
+    val name = remember { mutableStateOf("Candela") }
+    DialogRename(
+        name.value,
+        onNameValueChanged = { name.value = it },
+        onAccepted = {},
+        onAbortRequest = {})
 }
 
 @Composable
-fun NoteRenameScreen(noteId: Long, vm: NoteVM? = null, ctl: NavHostController = rememberNavController()) {
-    val oldName = rememberSaveable(vm?.updateIdx?.value ?: 0) {
-        mutableStateOf(
-            vm?.noteName(noteId) ?: "".trim()
-        )
-    }
+fun DialogRename(
+    name: String,
+    onNameValueChanged: (String) -> Unit,
+    onAccepted: (String) -> Unit,
+    onAbortRequest: () -> Unit
+) {
 
     AppTheme {
-        BasicDialog(onDismissRequest = { ctl.popBackStack() }) {
+        BasicDialog(onDismissRequest = onAbortRequest) {
             Text("Cambiar nombre a", style = MaterialTheme.typography.titleLarge)
 
             Spacer(modifier = Modifier.height(24.dp))
 
             OutlinedTextField(
-                value = oldName.value,
-                onValueChange = { oldName.value = it },
+                value = name,
+                onValueChange = onNameValueChanged,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(4.dp),
@@ -63,9 +64,8 @@ fun NoteRenameScreen(noteId: Long, vm: NoteVM? = null, ctl: NavHostController = 
                 modifier = Modifier.fillMaxWidth()
             ) {
                 TextButton(onClick = {
-                    vm?.updateName(id = noteId, oldName.value.trim())
-                    ctl.popBackStack()
-                }, enabled = oldName.value.isNotBlank()) {
+                    onAccepted(name.trim())
+                }, enabled = name.isNotBlank()) {
                     Text("Cambiar")
                 }
             }
