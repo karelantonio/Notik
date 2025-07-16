@@ -103,6 +103,30 @@ class TreeRepository @Inject constructor(val db: SQLiteDatabase) {
 
         return de
     }
+
+    fun removeRecursive(id: Long) {
+        removeRecursiveChilds(id)
+        db.delete(Tree.TABLENAME, "id=$id", emptyArray())
+        onUpdate(id, DELETED)
+    }
+
+    internal fun removeRecursiveChilds(id: Long) {
+        // Iter over leafs
+        val curs = db.rawQuery("SELECT id FROM ${Tree.TABLENAME} WHERE ${Tree.PARENT}=$id", emptyArray())
+        val childs = mutableListOf<Long>()
+        if(curs.moveToFirst()){
+            do{
+                val childId = curs.getLongOrNull(0) ?: continue
+                childs.add(childId)
+            }while(curs.moveToNext())
+        }
+        curs.close()
+        for(childId in childs){
+            removeRecursiveChilds(childId)
+        }
+        db.delete(Tree.TABLENAME, "${Tree.PARENT}=$id", emptyArray())
+        db.delete(Contract.Note.TABLENAME, "${Contract.Note.PARENT_DIR}=$id", emptyArray())
+    }
 }
 
 data class DirEntry(

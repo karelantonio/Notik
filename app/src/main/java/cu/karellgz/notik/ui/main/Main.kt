@@ -23,6 +23,7 @@ import androidx.navigation.navArgument
 import cu.karellgz.notik.NoteActivity
 import cu.karellgz.notik.ui.AppTheme
 import cu.karellgz.notik.ui.common.DialogChooseColor
+import cu.karellgz.notik.ui.common.DialogDeleteDir
 import cu.karellgz.notik.ui.common.DialogDeleteNote
 import cu.karellgz.notik.ui.common.DialogRename
 import cu.karellgz.notik.utils.LightCardColors
@@ -233,6 +234,23 @@ fun Main(vm: MainVM = viewModel()) {
                             ctl.popBackStack()
                         },
                         onAbortRequest = { ctl.popBackStack() })
+                }
+
+                dialog(
+                    "deleteDir/{dirId}",
+                    arguments = listOf(navArgument("dirId") { type = NavType.LongType })
+                ) {
+                    val dirId = it.arguments?.getLong("dirId") ?: 0
+                    val name = remember { vm.dirs.name.lookup(dirId) ?: "" }
+
+                    DialogDeleteDir(
+                        name = name,
+                        onApproved = {
+                            vm.dirs.removeRecursive(dirId)
+                            ctl.popBackStack()
+                        },
+                        onRejected = { ctl.popBackStack() }
+                    )
                 }
             }
         }
