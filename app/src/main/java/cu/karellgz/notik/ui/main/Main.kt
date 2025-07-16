@@ -217,6 +217,23 @@ fun Main(vm: MainVM = viewModel()) {
                         onRejected = { ctl.popBackStack() }
                     )
                 }
+
+                dialog(
+                    "renameDir/{dirId}",
+                    arguments = listOf(navArgument("dirId") { type = NavType.LongType })
+                ) {
+                    val dirId = it.arguments?.getLong("dirId") ?: 0
+                    val name = remember { mutableStateOf(vm.dirs.name.lookup(dirId) ?: "") }
+
+                    DialogRename(
+                        name = name.value,
+                        onNameValueChanged = { name.value = it },
+                        onAccepted = {
+                            vm.dirs.name.update(dirId, it)
+                            ctl.popBackStack()
+                        },
+                        onAbortRequest = { ctl.popBackStack() })
+                }
             }
         }
     }
