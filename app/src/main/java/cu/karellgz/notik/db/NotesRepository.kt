@@ -13,6 +13,12 @@ import java.util.Date
 import javax.inject.Inject
 
 class NotesRepository @Inject constructor(private val db: SQLiteDatabase) {
+
+    companion object {
+        const val DELETED = "__deleted"
+        const val ADDED = "__added"
+    }
+
     var onUpdate: (id: Long, col: String) -> Unit = { _, _ -> }
     val parentDir =
         LongColumnWithLongKey(db, Note.TABLENAME, Note.PARENT_DIR) { id ->
@@ -60,6 +66,7 @@ class NotesRepository @Inject constructor(private val db: SQLiteDatabase) {
      */
     fun remove(note: Long) {
         db.delete(Note.TABLENAME, "id=$note", emptyArray())
+        onUpdate(note, DELETED)
     }
 
 
@@ -78,6 +85,8 @@ class NotesRepository @Inject constructor(private val db: SQLiteDatabase) {
         val newId = db.insert(Note.TABLENAME, null, values)
 
         seq.update(newId, newId)
+
+        onUpdate(newId, ADDED)
 
         return newId
     }

@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -72,7 +73,10 @@ fun Main(vm: MainVM = viewModel()) {
                     val dirname = remember { vm.dirs.name.lookup(dirId) ?: "" }
                     // Using the update idx as the key ensures that whenever a change in the database
                     // occurs (potentially in the Tree table) triggers recomposition
-                    val items = remember(vm.updateIdx.value) { mutableStateOf(vm.listDir(dirId)) }
+                    val items = remember(key1 = dirId) {
+                        // The value is not used             v
+                        derivedStateOf { vm.updateIdx.value.let { vm.listDir(dirId) } }
+                    }
                     val ctx = LocalContext.current
 
                     val launcher = rememberLauncherForActivityResult(
@@ -165,7 +169,7 @@ fun Main(vm: MainVM = viewModel()) {
                     arguments = listOf(navArgument("noteId") { type = NavType.LongType })
                 ) {
                     val noteId = it.arguments?.getLong("noteId") ?: 0
-                    val color = remember { vm.notes.color.lookup(noteId)?:0 }
+                    val color = remember { vm.notes.color.lookup(noteId) ?: 0 }
 
                     DialogChooseColor(
                         default = color,
@@ -182,7 +186,7 @@ fun Main(vm: MainVM = viewModel()) {
                     arguments = listOf(navArgument("noteId") { type = NavType.LongType })
                 ) {
                     val noteId = it.arguments?.getLong("noteId") ?: 0
-                    val name = remember { mutableStateOf(vm.notes.name.lookup(noteId)?:"") }
+                    val name = remember { mutableStateOf(vm.notes.name.lookup(noteId) ?: "") }
 
                     DialogRename(
                         name = name.value,
@@ -202,7 +206,7 @@ fun Main(vm: MainVM = viewModel()) {
                     arguments = listOf(navArgument("noteId") { type = NavType.LongType })
                 ) {
                     val noteId = it.arguments?.getLong("noteId") ?: 0
-                    val name = remember { vm.notes.name.lookup(noteId)?:"" }
+                    val name = remember { vm.notes.name.lookup(noteId) ?: "" }
 
                     DialogDeleteNote(
                         name = name,

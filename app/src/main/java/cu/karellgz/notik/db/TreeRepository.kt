@@ -13,6 +13,12 @@ import java.util.Date
 import javax.inject.Inject
 
 class TreeRepository @Inject constructor(val db: SQLiteDatabase) {
+
+    companion object {
+        const val DELETED = "__deleted"
+        const val ADDED = "__added"
+    }
+
     var onUpdate: (id: Long, col: String) -> Unit = { _, _ -> }
     val parent = LongColumnWithLongKey(db, Tree.TABLENAME, Tree.PARENT) { id ->
         onUpdate(id, Tree.PARENT)
@@ -58,6 +64,8 @@ class TreeRepository @Inject constructor(val db: SQLiteDatabase) {
         val newId = db.insert(Tree.TABLENAME, null, values)
 
         seq.update(newId, newId)
+
+        onUpdate(newId, ADDED)
 
         return newId
     }

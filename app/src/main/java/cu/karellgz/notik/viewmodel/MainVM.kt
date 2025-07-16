@@ -31,7 +31,7 @@ class MainVM @Inject constructor(
             }
         }
         dirs.onUpdate = { _, col ->
-            if(col!=Contract.Note.SEQ) {
+            if(col!=Contract.Tree.SEQ) {
                 // Not necessary
                 triggerRevalidation()
             }
