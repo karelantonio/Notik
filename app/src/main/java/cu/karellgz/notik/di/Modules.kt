@@ -25,7 +25,7 @@ internal object DbModule {
         val db = NotesDb(app)
         (app as App).whenTerminated = {
             Log.i("NOTIK", "Terminating...")
-            //db.close()
+            db.close()
         }
         return db
     }
