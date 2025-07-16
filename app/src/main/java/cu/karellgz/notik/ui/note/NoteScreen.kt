@@ -1,13 +1,23 @@
 package cu.karellgz.notik.ui.note
 
+import android.content.Intent
 import android.content.res.Configuration
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
@@ -31,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -38,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.Wallpapers
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -50,6 +62,7 @@ import cu.karellgz.notik.ui.common.DialogDeleteNote
 import cu.karellgz.notik.ui.common.DialogRename
 import cu.karellgz.notik.ui.common.WebView
 import cu.karellgz.notik.viewmodel.NoteVM
+import java.io.File
 
 @Preview(
     uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
@@ -137,6 +150,11 @@ fun MainNoteScreen(
 ) {
     val editing = rememberSaveable { mutableStateOf(editingWhenOpened) }
     val content = rememberSaveable { mutableStateOf(vm?.notes?.content?.lookup(noteId) ?: "") }
+    val shareImageClicked = remember { mutableStateOf(false) }
+    val launcher =
+        rememberLauncherForActivityResult(contract = ActivityResultContracts.StartActivityForResult()) {
+            // Nothing
+        }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -148,7 +166,15 @@ fun MainNoteScreen(
     val noteTitle = remember(vm?.updateIdx?.value ?: 0) { vm?.notes?.name?.lookup(noteId) ?: "" }
 
     Scaffold(
-        topBar = { MainNoteScreenTopBar(noteTitle = noteTitle, ctl = ctl, onExit = onExit) },
+        topBar = {
+            MainNoteScreenTopBar(
+                noteTitle = noteTitle,
+                editing = editing.value,
+                ctl = ctl,
+                onExit = onExit,
+                onShareImageClicked = { shareImageClicked.value = true }
+            )
+        },
         floatingActionButton = {
 
             FloatingActionButton(onClick = {
@@ -169,7 +195,13 @@ fun MainNoteScreen(
             .fillMaxSize()
             .imePadding()
     ) {
-        Box(modifier = Modifier.padding(it), contentAlignment = Alignment.BottomCenter) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(it),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+
             if (editing.value) {
                 NoteEdit(content = content.value,
                     modifier = Modifier
@@ -179,12 +211,46 @@ fun MainNoteScreen(
                     }
                 )
             } else {
-                NotePreview(
-                    noteId = noteId,
-                    vm = vm,
-                    modifier = Modifier
-                        .fillMaxSize()
-                )
+                val ctx = LocalContext.current
+                val scroll = rememberScrollState()
+
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = if (isSystemInDarkTheme()) Color.Black else Color.White
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(scroll)
+                    ) {
+                        NotePreview(
+                            noteId = noteId,
+                            vm = vm,
+                            save = shareImageClicked.value,
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            onSaved = { path ->
+                                shareImageClicked.value = false
+
+                                val uri = FileProvider.getUriForFile(
+                                    ctx,
+                                    "${ctx.packageName}.fileprovider",
+                                    File(path)
+                                )
+                                val intent = Intent(Intent.ACTION_SEND)
+                                intent.type = "image/png"
+                                intent.putExtra(Intent.EXTRA_STREAM, uri)
+                                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                launcher.launch(
+                                    Intent.createChooser(
+                                        intent,
+                                        "Elige a quien enviar"
+                                    )
+                                )
+                            }
+                        )
+                    }
+                }
             }
         }
     }
@@ -192,7 +258,13 @@ fun MainNoteScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainNoteScreenTopBar(noteTitle: String, ctl: NavHostController, onExit: () -> Unit) {
+fun MainNoteScreenTopBar(
+    noteTitle: String,
+    editing: Boolean,
+    ctl: NavHostController,
+    onShareImageClicked: () -> Unit,
+    onExit: () -> Unit
+) {
     CenterAlignedTopAppBar(title = {
         Text(
             text = noteTitle,
@@ -222,6 +294,16 @@ fun MainNoteScreenTopBar(noteTitle: String, ctl: NavHostController, onExit: () -
         DropdownMenu(
             expanded = dropDownVis.value,
             onDismissRequest = { dropDownVis.value = false }) {
+
+            DropdownMenuItem(leadingIcon = {
+                Icon(
+                    painter = painterResource(id = R.drawable.image_outline),
+                    contentDescription = "Share image"
+                )
+            }, text = { Text(text = "Compartir como imagen") }, onClick = {
+                dropDownVis.value = false
+                onShareImageClicked()
+            }, enabled = !editing)
 
 
             DropdownMenuItem(leadingIcon = {
@@ -272,16 +354,24 @@ fun NoteEdit(content: String, modifier: Modifier = Modifier, onTextChanged: (Str
 }
 
 @Composable
-fun NotePreview(noteId: Long, modifier: Modifier = Modifier, vm: NoteVM? = null) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-
-        val darkMode = isSystemInDarkTheme()
-        val webViewState = remember {
-            derivedStateOf {
-                vm?.convertToHtml(noteId, dark = darkMode) ?: ""
-            }
+fun NotePreview(
+    noteId: Long,
+    modifier: Modifier = Modifier,
+    save: Boolean = false,
+    vm: NoteVM? = null,
+    onSaved: (String) -> Unit
+) {
+    val darkMode = isSystemInDarkTheme()
+    val webViewState = remember {
+        derivedStateOf {
+            vm?.convertToHtml(noteId, dark = darkMode) ?: ""
         }
-
-        WebView(content = webViewState, modifier = Modifier.fillMaxSize())
     }
+
+    WebView(
+        content = webViewState,
+        save = save,
+        modifier = modifier,
+        onSaved = onSaved
+    )
 }
