@@ -1,19 +1,7 @@
 <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-
-  <rect x="30" y="25" width="140" height="150" rx="12" ry="12" fill="#FFFFFF"></rect>
-
-  <g stroke="#B0B0B0" stroke-width="4" stroke-linecap="round">
-    <line x1="50" y1="65" x2="150" y2="65"></line>
-    <line x1="50" y1="95" x2="150" y2="95"></line>
-    <line x1="50" y1="125" x2="120" y2="125"></line>
-  </g>
-
-  <g stroke="#333333" stroke-width="4" fill="none" stroke-linecap="round">
-    <circle cx="130" cy="122" r="2" fill="#333333" stroke="none"></circle>
-    <circle cx="130" cy="128" r="2" fill="#333333" stroke="none"></circle>
-    <path d="
-      M 140,118
-      C 146,118 146,132 140,132
-    "></path>
-  </g>
+  <path fill="#fff" d="M60,40 L140,40 C140,40 160,40 160,60 L160,120 L120,160 L60,160 C60,160 40,160 40,140 L40,60 C40,60 40,40 60,40 Z"></path>
+  <path d="M160,120 L140,120 C140,120 120,120 120,140 L120,160 Z" fill="#e0e0e0"></path>
+  <rect x="80" y="80" rx="5" ry="5" fill="#000" width="10" height="10"></rect>
+  <rect x="80" rx="5" ry="5" fill="#000" width="10" height="10" y="110"></rect>
+  <path fill="#000" d="M110,60 C110,60 130,100 110,140 L103,140 C103,140 123,100 103,60 Z"></path>
 </svg>

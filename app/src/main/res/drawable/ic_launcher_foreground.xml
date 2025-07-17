@@ -4,48 +4,24 @@
     android:height="108dp"
     android:viewportWidth="200"
     android:viewportHeight="200">
-  <group android:scaleX="0.57"
-      android:scaleY="0.57"
-      android:translateX="43"
-      android:translateY="43">
+  <group android:scaleX="0.55"
+      android:scaleY="0.55"
+      android:translateX="45"
+      android:translateY="45">
     <path
-        android:pathData="M42,25L158,25A12,12 0,0 1,170 37L170,163A12,12 0,0 1,158 175L42,175A12,12 0,0 1,30 163L30,37A12,12 0,0 1,42 25z"
-        android:fillColor="#FFFFFF"/>
+        android:pathData="M60,40L140,40C140,40 160,40 160,60L160,120L120,160L60,160C60,160 40,160 40,140L40,60C40,60 40,40 60,40Z"
+        android:fillColor="#fff"/>
     <path
-        android:fillColor="#FF000000"
-        android:pathData="M50,65L150,65"
-        android:strokeWidth="4"
-        android:strokeColor="#B0B0B0"
-        android:strokeLineCap="round"/>
+        android:pathData="M160,120L140,120C140,120 120,120 120,140L120,160Z"
+        android:fillColor="#e0e0e0"/>
     <path
-        android:fillColor="#FF000000"
-        android:pathData="M50,95L150,95"
-        android:strokeWidth="4"
-        android:strokeColor="#B0B0B0"
-        android:strokeLineCap="round"/>
+        android:pathData="M85,80L85,80A5,5 0,0 1,90 85L90,85A5,5 0,0 1,85 90L85,90A5,5 0,0 1,80 85L80,85A5,5 0,0 1,85 80z"
+        android:fillColor="#000"/>
     <path
-        android:fillColor="#FF000000"
-        android:pathData="M50,125L120,125"
-        android:strokeWidth="4"
-        android:strokeColor="#B0B0B0"
-        android:strokeLineCap="round"/>
+        android:pathData="M85,110L85,110A5,5 0,0 1,90 115L90,115A5,5 0,0 1,85 120L85,120A5,5 0,0 1,80 115L80,115A5,5 0,0 1,85 110z"
+        android:fillColor="#000"/>
     <path
-        android:pathData="M130,122m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0"
-        android:strokeWidth="4"
-        android:fillColor="#333333"
-        android:strokeColor="#00000000"
-        android:strokeLineCap="round"/>
-    <path
-        android:pathData="M130,128m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0"
-        android:strokeWidth="4"
-        android:fillColor="#333333"
-        android:strokeColor="#00000000"
-        android:strokeLineCap="round"/>
-    <path
-        android:pathData="M140,118C146,118 146,132 140,132"
-        android:strokeWidth="4"
-        android:fillColor="#00000000"
-        android:strokeColor="#333333"
-        android:strokeLineCap="round"/>
+        android:pathData="M110,60C110,60 130,100 110,140L103,140C103,140 123,100 103,60Z"
+        android:fillColor="#000"/>
   </group>
 </vector>
