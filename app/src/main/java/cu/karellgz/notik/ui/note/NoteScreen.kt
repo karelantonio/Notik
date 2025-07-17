@@ -172,7 +172,13 @@ fun MainNoteScreen(
                 editing = editing.value,
                 ctl = ctl,
                 onExit = onExit,
-                onShareImageClicked = { shareImageClicked.value = true }
+                onShareImageClicked = { shareImageClicked.value = true },
+                onShareClicked = {
+                    val intent = Intent(Intent.ACTION_SEND)
+                    intent.type = "text/markdown"
+                    intent.putExtra(Intent.EXTRA_TEXT, content.value)
+                    launcher.launch(Intent.createChooser(intent, "Selecciona a quien enviar"))
+                }
             )
         },
         floatingActionButton = {
@@ -263,6 +269,7 @@ fun MainNoteScreenTopBar(
     editing: Boolean,
     ctl: NavHostController,
     onShareImageClicked: () -> Unit,
+    onShareClicked: () -> Unit,
     onExit: () -> Unit
 ) {
     CenterAlignedTopAppBar(title = {
@@ -303,6 +310,17 @@ fun MainNoteScreenTopBar(
             }, text = { Text(text = "Compartir como imagen") }, onClick = {
                 dropDownVis.value = false
                 onShareImageClicked()
+            }, enabled = !editing)
+
+
+            DropdownMenuItem(leadingIcon = {
+                Icon(
+                    painter = painterResource(id = R.drawable.share_outline),
+                    contentDescription = "Share"
+                )
+            }, text = { Text(text = "Compartir") }, onClick = {
+                dropDownVis.value = false
+                onShareClicked()
             }, enabled = !editing)
 
 
