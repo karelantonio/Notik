@@ -33,12 +33,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -149,8 +152,8 @@ fun MainNoteScreen(
     editingWhenOpened: Boolean = false,
     onExit: () -> Unit
 ) {
-    val editing = rememberSaveable { mutableStateOf(editingWhenOpened) }
     val content = rememberSaveable { mutableStateOf(vm?.notes?.content?.lookup(noteId) ?: "") }
+    val editing = rememberSaveable { mutableStateOf(editingWhenOpened || content.value.isEmpty()) }
     val shareImageClicked = remember { mutableStateOf(false) }
     val launcher =
         rememberLauncherForActivityResult(contract = ActivityResultContracts.StartActivityForResult()) {
@@ -367,6 +370,13 @@ fun MainNoteScreenTopBar(
 
 @Composable
 fun NoteEdit(content: String, modifier: Modifier = Modifier, onTextChanged: (String) -> Unit) {
+
+    val focus = remember { FocusRequester() }
+    
+    LaunchedEffect(key1 = Unit) {
+        focus.requestFocus()
+    }
+
     BasicTextField(
         value = content,
         textStyle = TextStyle(
@@ -375,7 +385,7 @@ fun NoteEdit(content: String, modifier: Modifier = Modifier, onTextChanged: (Str
         ),
         cursorBrush = SolidColor(if (isSystemInDarkTheme()) Color.White else Color.Black),
         onValueChange = onTextChanged,
-        modifier = modifier.padding(16.dp)
+        modifier = modifier.padding(16.dp).focusRequester(focus)
     )
 }
 
