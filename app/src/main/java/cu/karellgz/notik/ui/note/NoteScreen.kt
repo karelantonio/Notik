@@ -63,6 +63,7 @@ import cu.karellgz.notik.ui.common.DialogRename
 import cu.karellgz.notik.ui.common.WebView
 import cu.karellgz.notik.viewmodel.NoteVM
 import java.io.File
+import java.util.Date
 
 @Preview(
     uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
@@ -159,7 +160,10 @@ fun MainNoteScreen(
     DisposableEffect(Unit) {
         onDispose {
             // Save
-            vm?.apply { notes.content.update(noteId, content.value) }
+            vm?.apply {
+                notes.content.update(noteId, content.value)
+                notes.modifyDate.update(noteId, Date())
+            }
         }
     }
 
@@ -185,7 +189,11 @@ fun MainNoteScreen(
 
             FloatingActionButton(onClick = {
                 if (editing.value) {
-                    vm?.notes?.content?.update(noteId, content.value)
+                    vm?.apply {
+                        notes.content.update(noteId, content.value)
+                        notes.modifyDate.update(noteId, Date())
+                    }
+
                     editing.value = false
                 } else {
                     editing.value = true
