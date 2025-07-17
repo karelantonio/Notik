@@ -2,6 +2,7 @@ package cu.karellgz.notik.ui.note
 
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -54,10 +55,12 @@ import androidx.compose.ui.tooling.preview.Wallpapers
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import cu.karellgz.notik.R
 import cu.karellgz.notik.ui.AppTheme
 import cu.karellgz.notik.ui.common.DialogChooseColor
@@ -66,6 +69,9 @@ import cu.karellgz.notik.ui.common.DialogRename
 import cu.karellgz.notik.ui.common.WebView
 import cu.karellgz.notik.viewmodel.NoteVM
 import java.io.File
+import java.net.URL
+import java.net.URLDecoder
+import java.net.URLEncoder
 import java.util.Date
 
 @Preview(
@@ -84,6 +90,9 @@ fun NoteScreen(
     editingWhenOpened: Boolean = false,
     onExit: () -> Unit
 ) {
+    
+    val launcher = rememberLauncherForActivityResult(contract = ActivityResultContracts.StartActivityForResult()) { }
+    
     AppTheme {
         Surface {
             val ctl = rememberNavController()
@@ -138,6 +147,30 @@ fun NoteScreen(
                             ctl.popBackStack()
                         }
                     )
+                }
+
+                dialog(
+                    "link/{link}",
+                    arguments = listOf(navArgument("link") { type = NavType.StringType })
+                ) {
+                    val link = URLDecoder.decode(it.arguments?.getString("link") ?: "", "utf-8")?:""
+
+                    DialogVisitLink(
+                        url = link,
+                        onAccepted = {
+                            val uri: Uri? = Uri.parse(link)
+                            uri?.let { nnuri ->
+                                val intent = Intent(Intent.ACTION_VIEW)
+                                intent.data = nnuri
+                                try {
+                                    launcher.launch(intent)
+                                } catch (e: Exception) {
+                                    Log.e("NOTIK", "Error launching link: $link", e)
+                                }
+                            }
+                            ctl.popBackStack()
+                        },
+                        onDismissRequest = { ctl.popBackStack() })
                 }
             }
         }
@@ -264,6 +297,10 @@ fun MainNoteScreen(
                                         "Elige a quien enviar"
                                     )
                                 )
+                            },
+                            onLinkClicked = { url ->
+                                val encoded = URLEncoder.encode(url.toString(), "utf-8")
+                                ctl.navigate("link/$encoded")
                             }
                         )
                     }
@@ -372,7 +409,7 @@ fun MainNoteScreenTopBar(
 fun NoteEdit(content: String, modifier: Modifier = Modifier, onTextChanged: (String) -> Unit) {
 
     val focus = remember { FocusRequester() }
-    
+
     LaunchedEffect(key1 = Unit) {
         focus.requestFocus()
     }
@@ -385,7 +422,9 @@ fun NoteEdit(content: String, modifier: Modifier = Modifier, onTextChanged: (Str
         ),
         cursorBrush = SolidColor(if (isSystemInDarkTheme()) Color.White else Color.Black),
         onValueChange = onTextChanged,
-        modifier = modifier.padding(16.dp).focusRequester(focus)
+        modifier = modifier
+            .padding(16.dp)
+            .focusRequester(focus)
     )
 }
 
@@ -395,7 +434,8 @@ fun NotePreview(
     modifier: Modifier = Modifier,
     save: Boolean = false,
     vm: NoteVM? = null,
-    onSaved: (String) -> Unit
+    onSaved: (String) -> Unit,
+    onLinkClicked: (Uri) -> Unit,
 ) {
     val darkMode = isSystemInDarkTheme()
     val webViewState = remember {
@@ -408,6 +448,12 @@ fun NotePreview(
         content = webViewState,
         save = save,
         modifier = modifier,
-        onSaved = onSaved
+        onSaved = onSaved,
+        onInterceptLink = {
+            it.url?.let { url ->
+                onLinkClicked(url)
+            }
+            return@WebView true
+        }
     )
 }
