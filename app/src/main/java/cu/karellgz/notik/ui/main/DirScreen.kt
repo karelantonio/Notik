@@ -60,6 +60,8 @@ fun DirScreen(
     modifier: Modifier = Modifier,
     ctl: NavHostController = rememberNavController(),
     vm: MainVM? = null,
+    onImportDir: () -> Unit = {},
+    onExportDir: () -> Unit = {},
     onNewNote: () -> Unit = {},
     onNoteClicked: (Long) -> Unit = {},
     onSwapped: (idxA: Int, idxB: Int) -> Unit
@@ -83,6 +85,8 @@ fun DirScreen(
                 onNewDir = { ctl.navigate("newdir/$dirId") },
                 modifier = Modifier.fillMaxWidth(),
                 scrollBehaviour = scrollBehaviour,
+                onExportDir = onExportDir,
+                onImportDir = onImportDir
             )
         }, modifier = modifier) {
             DirScreenContent(
@@ -115,7 +119,9 @@ fun DirScreenBar(
     showElevation: Boolean = false,
     scrollBehaviour: TopAppBarScrollBehavior? = null,
     onNavigateBack: () -> Unit,
-    onNewDir: () -> Unit
+    onNewDir: () -> Unit,
+    onExportDir: () -> Unit,
+    onImportDir: () -> Unit,
 ) {
     val dropdownExpanded = remember { mutableStateOf(false) }
 
@@ -152,6 +158,33 @@ fun DirScreenBar(
                     }, onClick = {
                         dropdownExpanded.value = false
                         onNewDir()
+                    })
+
+
+                    DropdownMenuItem(text = {
+                        Text(text = "Exportar directorio")
+                    }, leadingIcon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.file_export_outline),
+                            contentDescription = "Exportar directorio"
+                        )
+                    }, onClick = {
+                        dropdownExpanded.value = false
+                        onExportDir()
+                    })
+
+
+
+                    DropdownMenuItem(text = {
+                        Text(text = "Importar directorio")
+                    }, leadingIcon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.file_import_outline),
+                            contentDescription = "Importar directorio"
+                        )
+                    }, onClick = {
+                        dropdownExpanded.value = false
+                        onImportDir()
                     })
 
                 }

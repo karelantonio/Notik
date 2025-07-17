@@ -1,6 +1,9 @@
 package cu.karellgz.notik.ui.main
 
+import android.app.Activity
 import android.content.Intent
+import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -29,11 +32,15 @@ import cu.karellgz.notik.ui.common.DialogRename
 import cu.karellgz.notik.utils.LightCardColors
 import cu.karellgz.notik.viewmodel.DirItem
 import cu.karellgz.notik.viewmodel.MainVM
+import org.json.JSONObject
+import java.io.IOException
+import java.lang.Exception
 import java.util.Collections
 import java.util.Date
 
 @Composable
 fun Main(vm: MainVM = viewModel()) {
+
     AppTheme {
         Surface {
             val ctl = rememberNavController()
@@ -80,6 +87,59 @@ fun Main(vm: MainVM = viewModel()) {
                     }
                     val ctx = LocalContext.current
 
+                    val exportLauncher =
+                        rememberLauncherForActivityResult(contract = ActivityResultContracts.StartActivityForResult()) {
+                            val data = it.data?.data
+                            if (it.resultCode == Activity.RESULT_OK && data != null) {
+                                val out = ctx.contentResolver.openOutputStream(data!!)
+
+                                try {
+                                    out?.apply {
+                                        val bytes = vm.exportDir(dirId)
+                                        write(bytes)
+                                        close()
+                                    }
+                                    Toast.makeText(
+                                        ctx,
+                                        "Exportado correctamente",
+                                        Toast.LENGTH_SHORT
+                                    )
+                                        .show()
+                                } catch (e: IOException) {
+                                    Log.e("NOTIK", "Error exportando", e)
+                                    Toast.makeText(
+                                        ctx,
+                                        "Ocurrió un error exportando",
+                                        Toast.LENGTH_SHORT
+                                    )
+                                        .show()
+                                }
+                            }
+                        }
+
+                    val importLauncher =
+                        rememberLauncherForActivityResult(contract = ActivityResultContracts.StartActivityForResult()) {
+                            val data = it.data?.data
+                            if (it.resultCode == Activity.RESULT_OK && data != null) {
+                                val inp = ctx.contentResolver.openInputStream(data)
+                                try {
+                                    inp?.apply {
+                                        val data = inp.readBytes()
+                                        val obj = JSONObject(data.decodeToString())
+                                        vm.importBackup(dirId, obj)
+                                        close()
+                                    }
+                                } catch (err: Exception) {
+                                    Log.e("NOTIK", "Error exportando", err)
+                                    Toast.makeText(
+                                        ctx,
+                                        "Error importando las notas",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
+
                     val launcher = rememberLauncherForActivityResult(
                         contract = ActivityResultContracts.StartActivityForResult()
                     ) {
@@ -93,6 +153,31 @@ fun Main(vm: MainVM = viewModel()) {
                         modifier = Modifier.fillMaxSize(),
                         ctl = ctl,
                         vm = vm,
+                        onExportDir = {
+                            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                            intent.type = "application/json"
+                            intent.addCategory(Intent.CATEGORY_OPENABLE)
+                            intent.putExtra(Intent.EXTRA_TITLE, "notes.json")
+
+                            exportLauncher.launch(
+                                Intent.createChooser(
+                                    intent,
+                                    "Selecciona donde guardar"
+                                )
+                            )
+                        },
+                        onImportDir = {
+                            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            intent.type = "application/json"
+                            intent.addCategory(Intent.CATEGORY_OPENABLE)
+
+                            importLauncher.launch(
+                                Intent.createChooser(
+                                    intent,
+                                    "Selecciona el archivo"
+                                )
+                            )
+                        },
                         onNewNote = {
                             val nId = vm.newNote(
                                 name = "Nueva Nota",
