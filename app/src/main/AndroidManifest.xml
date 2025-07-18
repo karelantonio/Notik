@@ -25,16 +25,6 @@
 
         <activity android:name=".PickDirectoryActivity" android:exported="false" android:theme="@style/Theme.AppTheme"/>
 
-        <provider
-            android:authorities="cu.karellgz.notik.fileprovider"
-            android:name="androidx.core.content.FileProvider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths"/>
-        </provider>
-
     </application>
 
 </manifest>
