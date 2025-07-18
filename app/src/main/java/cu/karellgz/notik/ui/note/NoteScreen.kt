@@ -74,19 +74,10 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 import java.util.Date
 
-@Preview(
-    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
-    wallpaper = Wallpapers.YELLOW_DOMINATED_EXAMPLE
-)
-@Composable
-fun PreviewDarkNoteScreen() {
-    NoteScreen(0, onExit = {}, editingWhenOpened = true)
-}
-
 @Composable
 fun NoteScreen(
     noteId: Long,
-    vm: NoteVM? = null,
+    vm: NoteVM,
     editingWhenOpened: Boolean = false,
     onExit: () -> Unit
 ) {
@@ -110,12 +101,12 @@ fun NoteScreen(
 
                 dialog("rename") {
                     val name =
-                        rememberSaveable { mutableStateOf(vm?.notes?.name?.lookup(noteId) ?: "") }
+                        rememberSaveable { mutableStateOf(vm.notes.name.lookup(noteId) ?: "") }
                     DialogRename(
                         name = name.value,
                         onNameValueChanged = { name.value = it },
                         onAccepted = {
-                            vm?.notes?.name?.update(noteId, it)
+                            vm.notes.name.update(noteId, it)
                             ctl.popBackStack()
                         },
                         onAbortRequest = {
@@ -124,11 +115,11 @@ fun NoteScreen(
                 }
 
                 dialog("delete") {
-                    val name = remember { vm?.notes?.name?.lookup(noteId) ?: "" }
+                    val name = remember { vm.notes.name.lookup(noteId) ?: "" }
                     DialogDeleteNote(
                         name = name,
                         onApproved = {
-                            vm?.notes?.remove(noteId)
+                            vm.notes.remove(noteId)
                             onExit()
                         },
                         onRejected = {
@@ -138,12 +129,12 @@ fun NoteScreen(
                 }
 
                 dialog("changeColor") {
-                    val color = remember { vm?.notes?.color?.lookup(noteId) ?: 0 }
+                    val color = remember { vm.notes.color.lookup(noteId) ?: 0 }
                     DialogChooseColor(
                         default = color,
                         onAbort = { ctl.popBackStack() },
                         onSelected = {
-                            vm?.notes?.color?.update(noteId, it)
+                            vm.notes.color.update(noteId, it)
                             ctl.popBackStack()
                         }
                     )
@@ -180,30 +171,20 @@ fun NoteScreen(
 @Composable
 fun MainNoteScreen(
     noteId: Long,
-    vm: NoteVM? = null,
+    vm: NoteVM,
     ctl: NavHostController,
     editingWhenOpened: Boolean = false,
     onExit: () -> Unit
 ) {
-    val content = rememberSaveable { mutableStateOf(vm?.notes?.content?.lookup(noteId) ?: "") }
-    val editing = rememberSaveable { mutableStateOf(editingWhenOpened || content.value.isEmpty()) }
+
+    val editing = rememberSaveable { mutableStateOf(editingWhenOpened || vm.content.value.isEmpty()) }
     val shareImageClicked = remember { mutableStateOf(false) }
     val launcher =
         rememberLauncherForActivityResult(contract = ActivityResultContracts.StartActivityForResult()) {
             // Nothing
         }
 
-    DisposableEffect(Unit) {
-        onDispose {
-            // Save
-            vm?.apply {
-                notes.content.update(noteId, content.value)
-                notes.modifyDate.update(noteId, Date())
-            }
-        }
-    }
-
-    val noteTitle = remember(vm?.updateIdx?.value ?: 0) { vm?.notes?.name?.lookup(noteId) ?: "" }
+    val noteTitle = remember(vm.updateIdx.value) { vm.notes.name.lookup(noteId) ?: "" }
 
     Scaffold(
         topBar = {
@@ -216,7 +197,7 @@ fun MainNoteScreen(
                 onShareClicked = {
                     val intent = Intent(Intent.ACTION_SEND)
                     intent.type = "text/markdown"
-                    intent.putExtra(Intent.EXTRA_TEXT, content.value)
+                    intent.putExtra(Intent.EXTRA_TEXT, vm.content.value)
                     launcher.launch(Intent.createChooser(intent, "Selecciona a quien enviar"))
                 }
             )
@@ -224,16 +205,7 @@ fun MainNoteScreen(
         floatingActionButton = {
 
             FloatingActionButton(onClick = {
-                if (editing.value) {
-                    vm?.apply {
-                        notes.content.update(noteId, content.value)
-                        notes.modifyDate.update(noteId, Date())
-                    }
-
-                    editing.value = false
-                } else {
-                    editing.value = true
-                }
+                editing.value = !editing.value
             }) {
                 Icon(
                     painter = painterResource(id = if (editing.value) R.drawable.check_outline else R.drawable.pencil_outline),
@@ -253,11 +225,11 @@ fun MainNoteScreen(
         ) {
 
             if (editing.value) {
-                NoteEdit(content = content.value,
+                NoteEdit(content = vm.content.value,
                     modifier = Modifier
                         .fillMaxSize(),
                     onTextChanged = {
-                        content.value = it
+                        vm.updateContent(it)
                     }
                 )
             } else {
@@ -431,16 +403,16 @@ fun NoteEdit(content: String, modifier: Modifier = Modifier, onTextChanged: (Str
 @Composable
 fun NotePreview(
     noteId: Long,
+    vm: NoteVM,
     modifier: Modifier = Modifier,
     save: Boolean = false,
-    vm: NoteVM? = null,
     onSaved: (String) -> Unit,
     onLinkClicked: (Uri) -> Unit,
 ) {
     val darkMode = isSystemInDarkTheme()
     val webViewState = remember {
         derivedStateOf {
-            vm?.convertToHtml(noteId, dark = darkMode) ?: ""
+            vm.convertToHtml(noteId, dark = darkMode)
         }
     }
 

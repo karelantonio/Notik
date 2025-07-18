@@ -21,6 +21,9 @@ import javax.inject.Inject
 class NoteVM @Inject constructor(val notes: NotesRepository, val tree: TreeRepository) :
     ViewModel() {
     val updateIdx = mutableStateOf(0)
+    var noteId: Long = 0
+    val content = mutableStateOf("")
+    var editCnt = 0
 
     init {
         notes.onUpdate = { _, _ ->
@@ -31,6 +34,22 @@ class NoteVM @Inject constructor(val notes: NotesRepository, val tree: TreeRepos
         }
     }
 
+    fun updateContent(upd: String) {
+        content.value = upd
+        editCnt += 1
+        triggerRevalidation()
+        if(editCnt>=10){
+            syncContent()
+        }
+    }
+
+    fun syncContent() {
+        if(editCnt>0) {
+            notes.content.update(noteId, content.value)
+            notes.modifyDate.update(noteId, Date())
+            editCnt = 0
+        }
+    }
 
     fun triggerRevalidation() {
         updateIdx.value += 1
@@ -38,9 +57,8 @@ class NoteVM @Inject constructor(val notes: NotesRepository, val tree: TreeRepos
 
     fun convertToHtml(noteId: Long, dark: Boolean): String {
         // This is actually pretty fast, no need to over engineer it
-        val data = notes.content.lookup(noteId) ?: ""
         val processed =
-            data.replace("\\(", "<span class=\"math-inline\">").replace("\\)", "</span>")
+            content.value.replace("\\(", "<span class=\"math-inline\">").replace("\\)", "</span>")
                 .replace("\\[", "<span class=\"math-display\">").replace("\\]", "</span>")
 
         val parser = Parser.builder().build()
@@ -91,5 +109,10 @@ class NoteVM @Inject constructor(val notes: NotesRepository, val tree: TreeRepos
             </html>
         """.trimIndent()
         return res
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        syncContent()
     }
 }
