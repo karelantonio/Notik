@@ -100,11 +100,11 @@ fun DirScreen(
                 },
                 onNoteClicked = onNoteClicked,
                 onSwapped = onSwapped,
-                onItemLongClicked = { item ->
-                    when (item) {
-                        is DirItem.Note -> ctl.navigate("noteoptions/${item.id}")
-                        is DirItem.Dir -> ctl.navigate("diroptions/${item.id}")
-                    }
+                onNoteLongClicked = { item ->
+                    ctl.navigate("noteoptions/${item}")
+                },
+                onDirLongClicked = { item ->
+                    ctl.navigate("diroptions/${item}")
                 }
             )
         }
@@ -198,7 +198,8 @@ fun DirScreenContent(
     modifier: Modifier = Modifier,
     onNoteClicked: (Long) -> Unit = {},
     onDirClicked: (Long) -> Unit = {},
-    onItemLongClicked: (DirItem) -> Unit = { },
+    onNoteLongClicked: (Long) -> Unit = { },
+    onDirLongClicked: (Long) -> Unit = { },
     onSwapped: (idxA: Int, idxB: Int) -> Unit,
 ) {
 
@@ -240,7 +241,8 @@ fun DirScreenContent(
             onNoteClicked = onNoteClicked,
             onDirClicked = onDirClicked,
             onSwapped = onSwapped,
-            onLongClick = onItemLongClicked
+            onDirLongClick = onDirLongClicked,
+            onNoteLongClick = onNoteLongClicked,
         )
     }
 }

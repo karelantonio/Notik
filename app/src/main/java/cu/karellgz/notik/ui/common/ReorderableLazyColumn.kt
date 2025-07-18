@@ -34,7 +34,7 @@ data class ReorderableLazyColumnState(
 
 @Composable
 fun rememberReorderableLazyColumnState(key: Any = Unit): ReorderableLazyColumnState {
-    return remember {
+    return remember(key1 = key) {
         ReorderableLazyColumnState(
             stateList = LazyListState(),
             draggedItem = mutableIntStateOf(-1),

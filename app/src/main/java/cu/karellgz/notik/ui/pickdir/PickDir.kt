@@ -24,6 +24,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -46,7 +48,11 @@ import cu.karellgz.notik.viewmodel.PickFolderVM
 import java.util.Date
 
 @Composable
-fun PickDir(ctl: NavHostController = rememberNavController(), vm: PickFolderVM = viewModel(), onSelectedDir: (Long)->Unit) {
+fun PickDir(
+    ctl: NavHostController = rememberNavController(),
+    vm: PickFolderVM = viewModel(),
+    onSelectedDir: (Long) -> Unit
+) {
 
     AppTheme {
         Surface {
@@ -82,9 +88,7 @@ fun PickDir(ctl: NavHostController = rememberNavController(), vm: PickFolderVM =
                 ) {
                     val dirId = it.arguments?.getLong("dirId") ?: 0
                     val childs =
-                        remember(key1 = dirId) { vm.dirs.listWithParent(dirId) }
-
-                    val ctx = LocalContext.current
+                        remember(key1 = dirId) { mutableStateOf(vm.dirs.listWithParent(dirId)) }
 
                     DirSelect(dirId = dirId, items = childs, ctl = ctl, onSelect = onSelectedDir)
                 }
@@ -97,7 +101,7 @@ fun PickDir(ctl: NavHostController = rememberNavController(), vm: PickFolderVM =
 @Composable
 fun DirSelect(
     dirId: Long,
-    items: List<DirEntry>,
+    items: State<List<DirEntry>>,
     ctl: NavHostController,
     onSelect: (Long) -> Unit
 ) {
@@ -132,8 +136,8 @@ fun DirSelect(
                 .fillMaxSize()
                 .padding(it)
         ) {
-            items(items = items) { item ->
-                DirItem(title = item.name, onClick = {
+            items(items = items.value) { item ->
+                DirItem(id = item.id, title = item.name, onClick = {
                     ctl.navigate("dir/${item.id}")
                 }, modifier = Modifier.fillMaxWidth())
             }
@@ -146,7 +150,7 @@ fun DirSelect(
 fun PreviewDirSelect() {
     DirSelect(
         dirId = 0,
-        items = listOf(DirEntry(0, 0, "candela", Date(), Date(), 0)),
+        items = remember { mutableStateOf(listOf(DirEntry(0, 0, "candela", Date(), Date(), 0))) },
         ctl = rememberNavController()
     ) {
 

@@ -48,6 +48,7 @@ import cu.karellgz.notik.ui.common.rememberReorderableLazyColumnState
 import cu.karellgz.notik.utils.DarkCardColors
 import cu.karellgz.notik.utils.LightCardColors
 import cu.karellgz.notik.viewmodel.DirItem
+import cu.karellgz.notik.viewmodel.MainVM
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -55,6 +56,7 @@ import java.util.Collections
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.min
 
 @Preview(showSystemUi = true, showBackground = true)
 @Composable
@@ -124,13 +126,14 @@ fun NoteChoose(
     modifier: Modifier = Modifier,
     onNoteClicked: (Long) -> Unit = {},
     onDirClicked: (Long) -> Unit = {},
-    onLongClick: (DirItem) -> Unit = {},
+    onNoteLongClick: (Long) -> Unit = {},
+    onDirLongClick: (Long) -> Unit = {},
     onSwapped: (idxA: Int, idxB: Int) -> Unit // Mandatory handle the case
 ) {
 
     ReorderableLazyColumn(
         list = items,
-        state = rememberReorderableLazyColumnState(),
+        state = rememberReorderableLazyColumnState(key = items.value),
         modifier = modifier,
         onMoveTo = { idxA, idxB, itemA, itemB ->
             //println("onMoveTo: $idxA $idxB $itemA $itemB")
@@ -151,26 +154,27 @@ fun NoteChoose(
         when (item) {
             is DirItem.Note -> {
                 FileItem(
-                    seq = item.seq,
+                    id = item.id,
                     title = item.name,
                     color = item.color,
                     content = item.content,
                     upd = item.updDate,
-                    onClick = { onNoteClicked(item.id) },
+                    onClick = { onNoteClicked(it) },
                     modifier = mod.fillMaxWidth(),
                     onLongClick = {
-                        onLongClick(item)
+                        onNoteLongClick(it)
                     }
                 )
             }
 
             is DirItem.Dir -> {
                 DirItem(
+                    id = item.id,
                     title = item.name,
-                    onClick = { onDirClicked(item.id) },
+                    onClick = { onDirClicked(it) },
                     modifier = mod.fillMaxWidth(),
                     onLongClick = {
-                        onLongClick(item)
+                        onDirLongClick(it)
                     }
                 )
             }
@@ -184,7 +188,7 @@ fun FileItemPreview() {
     AppTheme {
         Column(modifier = Modifier.fillMaxSize()) {
             FileItem(
-                seq = 0,
+                id = 0,
                 title = "Waos",
                 content = "I would like to interject for a second",
                 color = 0,
@@ -193,7 +197,7 @@ fun FileItemPreview() {
                 modifier = Modifier.fillMaxWidth()
             )
             FileItem(
-                seq = 1,
+                id = 1,
                 title = "XD",
                 color = 1,
                 content = "What youre referring to as Linus, is in fact, GNU/Linux\nor as i have recenlty started calling it: GNU+Linux",
@@ -202,7 +206,7 @@ fun FileItemPreview() {
                 modifier = Modifier.fillMaxWidth()
             )
             FileItem(
-                seq = 2,
+                id = 2,
                 title = "Naranja",
                 content = "",
                 color = 2,
@@ -217,24 +221,24 @@ fun FileItemPreview() {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun FileItem(
-    seq: Long,
+    id: Long,
     title: String,
     content: String,
     upd: Date,
     color: Long,
-    onLongClick: () -> Unit = {},
-    onClick: () -> Unit,
+    onLongClick: (Long) -> Unit = {},
+    onClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
 
-    val interactionSource = remember {
+    val interactionSource = remember(key1 = id) {
         MutableInteractionSource()
     }
-    val isLongPressTriggered = remember { mutableStateOf(false) }
-    val isPressed = remember { mutableStateOf(false) }
+    val isLongPressTriggered = remember(key1 = id) { mutableStateOf(false) }
+    val isPressed = remember(key1 = id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(key1 = Unit) {
+    LaunchedEffect(key1 = id) {
         interactionSource.interactions.collect {
             when (it) {
                 is PressInteraction.Press -> {
@@ -244,7 +248,7 @@ fun FileItem(
                         delay(800)
                         if (isPressed.value) {
                             // On Long Clicked
-                            onLongClick()
+                            onLongClick(id)
                             isLongPressTriggered.value = true
                         }
                     }
@@ -275,7 +279,7 @@ fun FileItem(
                     if (isLongPressTriggered.value) {
                         isLongPressTriggered.value = false
                     } else {
-                        onClick()
+                        onClick(id)
                     }
                 }
             ),
@@ -317,7 +321,7 @@ fun FileItem(
                 }
 
 
-                val dt = remember(key1 = upd) {
+                val dt = remember(key1 = id) {
 
                     val cal = Calendar.getInstance()
                     cal.time = upd
@@ -351,31 +355,47 @@ fun FileItem(
 fun DirItemPreview() {
     AppTheme {
         Column(modifier = Modifier.fillMaxSize()) {
-            DirItem(title = "Waos", onClick = { /*TODO*/ }, modifier = Modifier.fillMaxWidth())
-            DirItem(title = "XD", onClick = { /*TODO*/ }, modifier = Modifier.fillMaxWidth())
-            DirItem(title = "Naranja", onClick = { /*TODO*/ }, modifier = Modifier.fillMaxWidth())
+            DirItem(
+                id = 0,
+                title = "Waos",
+                onClick = { /*TODO*/ },
+                modifier = Modifier.fillMaxWidth()
+            )
+            DirItem(
+                id = 1,
+                title = "XD",
+                onClick = { /*TODO*/ },
+                modifier = Modifier.fillMaxWidth()
+            )
+            DirItem(
+                id = 2,
+                title = "Naranja",
+                onClick = { /*TODO*/ },
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
 
 @Composable
 fun DirItem(
+    id: Long,
     title: String,
-    onClick: () -> Unit,
+    onClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    onLongClick: () -> Unit = {}
+    onLongClick: (Long) -> Unit = {}
 ) {
 
-    val interactionSource = remember {
+    val interactionSource = remember(key1 = id) {
         MutableInteractionSource()
     }
-    val isLongPressTriggered = remember { mutableStateOf(false) }
-    val isPressed = remember {
+    val isLongPressTriggered = remember(key1 = id) { mutableStateOf(false) }
+    val isPressed = remember(key1 = id) {
         mutableStateOf(false)
     }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(key1 = Unit) {
+    LaunchedEffect(key1 = id) {
         interactionSource.interactions.collect {
             when (it) {
                 is PressInteraction.Press -> {
@@ -384,7 +404,7 @@ fun DirItem(
                     scope.launch {
                         delay(800)
                         if (isPressed.value) {
-                            onLongClick()
+                            onLongClick(id)
                             isLongPressTriggered.value = true
                         }
                     }
@@ -404,7 +424,7 @@ fun DirItem(
             if (isLongPressTriggered.value) {
                 isLongPressTriggered.value = false
             } else {
-                onClick()
+                onClick(id)
             }
         }, shape = RectangleShape
     ) {
