@@ -1,6 +1,7 @@
 package cu.karellgz.notik.ui.common
 
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -48,13 +49,13 @@ fun rememberReorderableLazyColumnState(key: Any = Unit): ReorderableLazyColumnSt
 fun <T> ReorderableLazyColumn(
     list: State<List<T>>,
     modifier: Modifier = Modifier,
-    state: ReorderableLazyColumnState = rememberReorderableLazyColumnState(),
+    state: ReorderableLazyColumnState = rememberReorderableLazyColumnState(key = Unit),
     onMoveTo: (Int, Int, T, T) -> Boolean,
     content: @Composable (T, Modifier) -> Unit
 ) {
 
     // Source: artemsi93@medium.com
-    LazyColumn(modifier = modifier.pointerInput(key1 = list) {
+    LazyColumn(modifier = modifier.pointerInput(key1 = list.value) {
         detectDragGesturesAfterLongPress(onDragStart = { offset ->
             val idx = state.stateList.layoutInfo.visibleItemsInfo.asIterable()
                 .firstOrNull { item -> offset.y.toInt() in item.offset..(item.offset + item.size) }?.index
