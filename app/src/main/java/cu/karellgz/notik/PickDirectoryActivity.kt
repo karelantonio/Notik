@@ -14,10 +14,12 @@ class PickDirectoryActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val forbid = intent.extras?.getLong("forbid", -1) ?: -1
+
         enableEdgeToEdge()
 
         setContent {
-            PickDir() { dirId ->
+            PickDir(forbid = forbid) { dirId ->
                 val res = Intent()
                 res.putExtra("dirId", dirId)
                 setResult(RESULT_OK, res)

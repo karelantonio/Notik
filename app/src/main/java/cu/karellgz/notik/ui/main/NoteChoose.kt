@@ -381,6 +381,7 @@ fun DirItemPreview() {
 fun DirItem(
     id: Long,
     title: String,
+    enabled: Boolean = true,
     onClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
     onLongClick: (Long) -> Unit = {}
@@ -426,7 +427,8 @@ fun DirItem(
             } else {
                 onClick(id)
             }
-        }, shape = RectangleShape
+        }, shape = RectangleShape,
+        enabled = enabled,
     ) {
         Row(
             modifier = Modifier

@@ -49,6 +49,7 @@ import java.util.Date
 
 @Composable
 fun PickDir(
+    forbid: Long = -1,
     ctl: NavHostController = rememberNavController(),
     vm: PickFolderVM = viewModel(),
     onSelectedDir: (Long) -> Unit
@@ -90,7 +91,7 @@ fun PickDir(
                     val childs =
                         remember(key1 = dirId) { mutableStateOf(vm.dirs.listWithParent(dirId)) }
 
-                    DirSelect(dirId = dirId, items = childs, ctl = ctl, onSelect = onSelectedDir)
+                    DirSelect(dirId = dirId, forbid = forbid, items = childs, ctl = ctl, onSelect = onSelectedDir)
                 }
             }
         }
@@ -101,6 +102,7 @@ fun PickDir(
 @Composable
 fun DirSelect(
     dirId: Long,
+    forbid: Long,
     items: State<List<DirEntry>>,
     ctl: NavHostController,
     onSelect: (Long) -> Unit
@@ -137,7 +139,7 @@ fun DirSelect(
                 .padding(it)
         ) {
             items(items = items.value) { item ->
-                DirItem(id = item.id, title = item.name, onClick = {
+                DirItem(id = item.id, enabled = item.id != forbid, title = item.name, onClick = {
                     ctl.navigate("dir/${item.id}")
                 }, modifier = Modifier.fillMaxWidth())
             }
@@ -150,7 +152,8 @@ fun DirSelect(
 fun PreviewDirSelect() {
     DirSelect(
         dirId = 0,
-        items = remember { mutableStateOf(listOf(DirEntry(0, 0, "candela", Date(), Date(), 0))) },
+        forbid = 0,
+        items = remember { mutableStateOf(listOf(DirEntry(0, 0, "directorio1", Date(), Date(), 0))) },
         ctl = rememberNavController()
     ) {
 
